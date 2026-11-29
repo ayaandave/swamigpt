@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSettings, type Depth, type TextSize, type Theme } from "@/lib/settings";
+import { startTour } from "@/lib/tour";
+import { track } from "@/lib/events";
 import { VOICES } from "@/lib/voices";
 import { speak, stopSpeaking } from "@/lib/speak";
 import { Om } from "@/components/Om";
@@ -35,6 +38,7 @@ const DEPTHS: { id: Depth; label: string; note: string }[] = [
 
 export default function SettingsPage() {
   const s = useSettings();
+  const router = useRouter();
   const [sampling, setSampling] = useState<string | null>(null);
 
   const playSample = (id: (typeof VOICES)[number]["id"], text: string) => {
@@ -56,6 +60,18 @@ export default function SettingsPage() {
       >
         Saved verses <span aria-hidden="true">→</span>
       </Link>
+      {/* The welcome tour again, from Home */}
+      <button
+        type="button"
+        onClick={() => {
+          router.push("/");
+          startTour();
+          track("tour_started", { auto: false });
+        }}
+        className="mt-3 flex min-h-14 w-full items-center justify-between rounded-2xl border border-sandal-edge px-5 text-left font-semibold hover:border-kajal"
+      >
+        Show me around again <span aria-hidden="true">→</span>
+      </button>
 
       <Choice
         title="Appearance"
@@ -68,11 +84,12 @@ export default function SettingsPage() {
       <section className="mt-10">
         <h2 className="text-[1.1rem] font-medium tracking-tight">Choose a voice</h2>
         <div className="mt-4 grid gap-4">
-          {VOICES.map((v) => {
+          {VOICES.map((v, i) => {
             const chosen = s.voice === v.id;
             return (
               <div
                 key={v.id}
+                data-tour={i === 0 ? "voice" : undefined}
                 className={`flex flex-wrap items-center gap-4 rounded-2xl border bg-sandal-deep px-4 py-4 ${
                   chosen ? "border-kesar/70" : "border-sandal-edge"
                 }`}
@@ -121,6 +138,7 @@ export default function SettingsPage() {
         options={TEXT_SIZES.map((t) => ({ id: t.id, label: t.label, className: t.sample }))}
         value={s.textSize}
         onChange={(v) => s.update({ textSize: v as TextSize })}
+        tour="text-size-setting"
       />
 
       <Choice
@@ -150,15 +168,17 @@ function Choice({
   value,
   onChange,
   first = false,
+  tour,
 }: {
   first?: boolean;
+  tour?: string; // a data-tour name, so the welcome tour can point at it
   title: string;
   options: { id: string; label: string; note?: string; className?: string }[];
   value: string;
   onChange: (v: string) => void;
 }) {
   return (
-    <fieldset className={first ? "mt-6" : "mt-10"}>
+    <fieldset data-tour={tour} className={first ? "mt-6" : "mt-10"}>
       <legend className="text-[1.1rem] font-medium tracking-tight">{title}</legend>
       <div className={`mt-3 grid gap-2 ${options.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {options.map((o) => {

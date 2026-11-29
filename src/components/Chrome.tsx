@@ -57,6 +57,7 @@ export function Header() {
               <li key={href}>
                 <Link
                   href={href}
+                  data-tour={label.toLowerCase()}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-[44px] items-center rounded-full px-4 text-[16px] font-semibold ${
                     active ? "bg-sandal-deep text-kesar-deep" : "text-kajal-soft hover:text-kajal"
@@ -73,6 +74,7 @@ export function Header() {
         <HeaderPlusButton />
         <button
           type="button"
+          data-tour="text-size"
           onClick={() => update({ textSize: next })}
           className="flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-sandal-edge text-[14px] font-semibold hover:border-kajal lg:px-4"
           aria-label={`Text size: ${textSize}. Tap to make text ${next === "regular" ? "regular" : "bigger"}.`}
@@ -82,6 +84,7 @@ export function Header() {
         </button>
         <Link
           href="/settings"
+          data-tour="settings"
           aria-label="Voice and settings"
           className="flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-sandal-edge text-[14px] font-semibold hover:border-kajal lg:px-4"
         >
@@ -111,6 +114,7 @@ export function BottomNav() {
             <li key={href}>
               <Link
                 href={href}
+                data-tour={label.toLowerCase()}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium ${
                   active ? "text-kesar-deep" : "text-kajal-soft hover:text-kajal"

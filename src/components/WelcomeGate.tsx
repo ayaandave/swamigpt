@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSettings, type AgeGroup, type Familiarity, type Focus } from "@/lib/settings";
 import { track } from "@/lib/events";
+import { useTourStep } from "@/lib/tour";
 import { Om } from "./Om";
 
 // First-visit welcome: a few one-tap screens (one question each), then a short "preparing your
@@ -46,7 +47,9 @@ export function WelcomeGate() {
     dailyMinutes?: 1 | 5 | 10 | null;
   }>({});
 
-  const hidden = Boolean(ageGroup) || path === "/";
+  // Waits while the welcome tour is showing someone around (it opens Settings on the way)
+  const touring = useTourStep() !== null;
+  const hidden = Boolean(ageGroup) || path === "/" || touring;
   useEffect(() => {
     if (!hidden) track("onboarding_step_viewed", { step });
   }, [step, hidden]);

@@ -13,6 +13,9 @@ type Events = {
   paywall_dismissed: { method: "x" | "maybe_later" | "outside" | "escape" };
   verse_saved: Record<string, never>;
   answer_rated: { helpful: boolean };
+  tour_started: { auto: boolean };
+  tour_step_viewed: { step: string };
+  tour_finished: { how: "completed" | "skipped"; step: string };
 };
 
 export function track<E extends keyof Events>(name: E, data?: Events[E]) {

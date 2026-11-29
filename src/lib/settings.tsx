@@ -25,6 +25,7 @@ export type Settings = {
   focus: Focus | null; // "What brings you here?"
   familiarity: Familiarity | null; // "How well do you know the Gita?"
   dailyMinutes: 1 | 5 | 10 | null; // "How much time do you have each day?"
+  tourDone: boolean; // finished or skipped the welcome tour (lib/tour.ts), so it doesn't start again
 };
 
 const KEY = "swamigpt.settings";
@@ -43,6 +44,7 @@ const store = createLocalStore<Settings>(KEY, {
   focus: null,
   familiarity: null,
   dailyMinutes: null,
+  tourDone: false,
 });
 
 // "Match my phone" follows a phone's own light or dark setting; laptops and desktops (a mouse or

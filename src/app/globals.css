@@ -695,3 +695,73 @@ html[data-intro] main {
 .hq .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* The welcome tour (components/WelcomeTour.tsx): a see-through hole in a dark veil, ringed in
+   gold, that glides from one button to the next, with a soft pulse to say "tap here" */
+.tour-hole {
+  position: fixed;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, 0 0 0 200vmax rgba(0, 0, 0, 0.74);
+  transition:
+    left 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    top 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-radius 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 400ms ease;
+}
+.tour-hole[data-ring] {
+  box-shadow: 0 0 0 2px var(--kesar), 0 0 34px 8px var(--glow), 0 0 0 200vmax rgba(0, 0, 0, 0.74);
+}
+.tour-hole[data-ring]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--kesar);
+  animation: tour-pulse 1.8s ease-out 600ms infinite;
+}
+@keyframes tour-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+.tour-card {
+  transition:
+    top 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    left 550ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 300ms ease;
+}
+.tour-card::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--kesar), transparent);
+}
+.tour-arrow {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: var(--sandal);
+  transform: rotate(45deg);
+  border: 1px solid color-mix(in srgb, var(--kesar) 40%, transparent);
+}
+.tour-arrow[data-side="below"] {
+  top: -10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.tour-arrow[data-side="above"] {
+  bottom: -10px;
+  border-left: 0;
+  border-top: 0;
+}
+@keyframes tour-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.tour-in {
+  animation: tour-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
