@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { goAfterSignIn } from "@/lib/after-login";
+import { PLUS } from "@/lib/plans";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Om } from "@/components/Om";
@@ -39,11 +41,14 @@ export default function LoginPage() {
   const [sent, setSent] = useState<"" | "confirm" | "reset">("");
   // A sign-in that failed in the iPhone app comes back here as ?error=...
   useEffect(() => {
-    const failed = new URLSearchParams(window.location.search).get("error");
+    const params = new URLSearchParams(window.location.search);
+    const failed = params.get("error");
     if (failed) setError(friendly(failed)); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the address
+    // Sent here to make an account (from Plus, or after the free questions): start on "Create"
+    if (params.get("new") === "1") setMode("signup");
   }, []);
   // Children under 13 need a parent to make the account (US children's privacy law)
-  const { ageGroup } = useSettings();
+  const { ageGroup, update } = useSettings();
   const [parent, setParent] = useState(false);
 
   if (!accountsEnabled) {
@@ -54,6 +59,25 @@ export default function LoginPage() {
         <p className="mt-2 max-w-[34ch] text-[1.1rem] text-kajal-soft">
           You can keep using SwamiGPT without one. Your progress is saved on this device.
         </p>
+      </div>
+    );
+  }
+
+  // Age is asked before an account can be made, so the under-13 parent step can't be skipped
+  if (!ageGroup) {
+    const pick = "min-h-14 rounded-2xl border border-sandal-edge px-4 text-[1.1rem] font-semibold hover:border-kesar hover:bg-sandal-deep";
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center pt-12 text-center">
+        <Om size={96} />
+        <h1 className="mt-4 font-display text-[1.75rem] leading-tight">How old are you?</h1>
+        <div className="mt-8 grid w-full grid-cols-2 gap-3">
+          <button type="button" onClick={() => update({ ageGroup: "under13" })} className={pick}>
+            Under 13
+          </button>
+          <button type="button" onClick={() => update({ ageGroup: "13plus" })} className={pick}>
+            13 or older
+          </button>
+        </div>
       </div>
     );
   }
@@ -96,11 +120,11 @@ export default function LoginPage() {
     if (mode === "signin") {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) setError(friendly(error.message));
-      else router.push("/");
+      else goAfterSignIn(router.push, "/");
     } else if (mode === "signup") {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: origin } });
       if (error) setError(friendly(error.message));
-      else if (data.session) router.push("/");
+      else if (data.session) goAfterSignIn(router.push, "/");
       else setSent("confirm"); // email confirmation is on: they tap the link in their email
     } else {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/login/reset` });
@@ -117,7 +141,7 @@ export default function LoginPage() {
       setError("");
       const problem = provider === "apple" ? await nativeApple() : await nativeOAuth("google");
       if (problem) setError(friendly(problem));
-      else if (provider === "apple") router.push("/");
+      else if (provider === "apple") goAfterSignIn(router.push, "/");
       return;
     }
     const { error } = (await supabase()?.auth.signInWithOAuth({
@@ -155,7 +179,7 @@ export default function LoginPage() {
       <p className="mt-2 max-w-[32ch] text-[1.05rem] text-kajal-soft">
         {mode === "forgot"
           ? "Enter your email and we'll send you a link to choose a new password."
-          : "Save your questions and your mala, on every device."}
+          : `Free. You get ${PLUS.questions.free} questions a day instead of ${PLUS.questions.guest}, your chats and mala are saved on every device, and Plus is there when you want more.`}
       </p>
 
       {mode !== "forgot" && (googleEnabled || appleEnabled) && (

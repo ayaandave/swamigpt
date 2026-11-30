@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Om } from "@/components/Om";
+import { goAfterSignIn } from "@/lib/after-login";
 import { supabase, useAuth } from "@/lib/supabase";
 
 // Where the "reset your password" email lands. Supabase signs the person in from the link,
@@ -23,7 +24,7 @@ export default function ResetPasswordPage() {
     const { error } = await sb.auth.updateUser({ password });
     setBusy(false);
     if (error) setError("We couldn't save that password. Please try again.");
-    else router.push("/");
+    else goAfterSignIn(router.push, "/");
   };
 
   return (

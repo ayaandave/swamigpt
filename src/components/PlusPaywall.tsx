@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { goAfterSignIn } from "@/lib/after-login";
 import { closePaywall, markSeen, onPaywall, openPaywall, paywallReason, type PaywallReason } from "@/lib/paywall";
 import { PLUS } from "@/lib/plans";
 import { plusSold, usePlus } from "@/lib/plus";
@@ -43,6 +45,15 @@ export function PlusPaywall() {
   const { plus } = usePlus();
 
   useEffect(markSeen, []);
+
+  // Just signed in: back to the page they left, and straight to the plans if that's why they signed in
+  const router = useRouter();
+  const userId = user?.id;
+  useEffect(() => {
+    // Not on the login screens: they move on themselves, and a password-reset link signs people in
+    // before they've chosen the new password
+    if (userId && !window.location.pathname.startsWith("/login")) goAfterSignIn(router.push);
+  }, [userId, router]);
 
   // Swamiji's voice fell back to the phone's own: if a free account has used up its read-aloud, offer Plus
   useEffect(() => {

@@ -4,7 +4,6 @@ import { Geist, Geist_Mono, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import { settingsScript } from "@/lib/settings";
 import { APP_STORE_ID, HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import { BottomNav, Header } from "@/components/Chrome";
-import { WelcomeGate } from "@/components/WelcomeGate";
 import { WelcomeTour } from "@/components/WelcomeTour";
 import { AiConsent } from "@/components/AiConsent";
 import { PlusPaywall } from "@/components/PlusPaywall";
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="mx-auto w-full max-w-3xl px-4 pb-40 sm:px-6 md:pb-20">{children}</main>
         <BottomNav />
-        <WelcomeGate />
         <WelcomeTour />
         <AiConsent />
         <PlusPaywall />

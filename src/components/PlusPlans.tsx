@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { rememberReturn } from "@/lib/after-login";
+import { closePaywall } from "@/lib/paywall";
 import { useEffect, useState } from "react";
 import type { Package, Purchases } from "@revenuecat/purchases-js";
 import type { PurchasesPackage } from "@revenuecat/purchases-capacitor";
@@ -217,9 +219,15 @@ export function PlusPlans({ inPopup = false }: { inPopup?: boolean }) {
   } else if (!user) {
     body = (
       <>
-        <p className="text-[1.05rem]">Sign in first (it&apos;s free), then come back here to choose a plan.</p>
-        <Link href="/login" className={`${bigButton} ${gold} mt-4 w-fit`}>
-          Sign in
+        <p className="text-[1.05rem]">
+          Plus goes with your account, so it works on every device. Make a free account and we&apos;ll bring you
+          straight back to choose your plan.
+        </p>
+        <Link href="/login?new=1" onClick={() => {
+            rememberReturn(true);
+            closePaywall();
+          }} className={`${bigButton} ${gold} mt-4 w-full`}>
+          Continue
         </Link>
       </>
     );

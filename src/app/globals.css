@@ -162,13 +162,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The welcome gate shows only until the age question is answered */
-html[data-welcomed] .welcome-gate {
-  display: none;
-}
-html:not([data-welcomed]) body:has(.welcome-gate) {
-  overflow: hidden;
-}
 
 
 :focus-visible {

@@ -7,6 +7,7 @@ import { PLUS } from "./plans";
 import { plusSold } from "./plus";
 import { accessToken, supabase } from "./supabase";
 import { requestAiConsent } from "./ai-consent";
+import { getSettings } from "./settings";
 import { openPaywall } from "./paywall";
 
 export type PastTurn = { question: string; answer: SwamiAnswer };
@@ -107,7 +108,7 @@ async function fetchAnswer(
             }
           : {
               paragraphs: [
-                `That's your ${PLUS.questions.guest} free questions for today. Sign in, free, for more each day, and to keep our conversations.`,
+                `That's your ${PLUS.questions.guest} free questions for today. Make a free account and you get ${PLUS.questions.free} a day, starting now, and our conversations are saved.`,
               ],
               verses: [],
               notice: "limit",
@@ -137,6 +138,10 @@ const NO_CONSENT: SwamiAnswer = {
 // sounds like someone may be in danger. The check runs here on the phone, so it never depends
 // on the server, the daily limit or the AI.
 export async function askSwami(...args: Parameters<typeof fetchAnswer>): Promise<SwamiAnswer> {
-  const answer = (await requestAiConsent()) ? await fetchAnswer(...args) : NO_CONSENT;
+  const [question, depth, ageGroup, ...rest] = args;
+  // The age group may have just been chosen in the consent box, after this question was typed
+  const answer = (await requestAiConsent())
+    ? await fetchAnswer(question, depth, getSettings().ageGroup ?? ageGroup, ...rest)
+    : NO_CONSENT;
   return CRISIS.test(args[0]) && !answer.help ? { ...answer, help: CRISIS_HELP } : answer;
 }

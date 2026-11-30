@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { rememberReturn } from "@/lib/after-login";
 import { useEffect, useRef, useState } from "react";
 import { askSwami } from "@/lib/ask";
 import type { SwamiAnswer } from "@/lib/swami";
@@ -259,10 +260,11 @@ function Answer({
       {answer.help && <HelpCard help={answer.help} />}
       {answer.signInPrompt && (
         <Link
-          href="/login"
+          href="/login?new=1"
+          onClick={() => rememberReturn()}
           className="flex min-h-14 w-fit items-center rounded-xl bg-kesar px-7 text-[1.05rem] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
         >
-          Sign in for more questions
+          Make a free account
         </Link>
       )}
       {answer.plusPrompt && <SeePlusButton />}

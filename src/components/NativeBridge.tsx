@@ -1,5 +1,6 @@
 "use client";
 
+import { goAfterSignIn } from "@/lib/after-login";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { getSettings } from "@/lib/settings";
@@ -22,7 +23,7 @@ export function NativeBridge() {
     void import("@capacitor/app").then(({ App }) =>
       App.addListener("appUrlOpen", ({ url }) => {
         if (!url.startsWith(APP_AUTH_REDIRECT)) return;
-        void finishNativeOAuth(url).then((problem) => router.push(problem ? `/login?error=${encodeURIComponent(problem)}` : "/"));
+        void finishNativeOAuth(url).then((problem) => problem ? router.push(`/login?error=${encodeURIComponent(problem)}`) : goAfterSignIn(router.push, "/"));
       }).then((h) => (offLink = () => void h.remove())),
     );
     return () => {

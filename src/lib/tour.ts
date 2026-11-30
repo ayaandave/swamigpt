@@ -94,8 +94,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
 ];
 
-// Which step is showing, or null when the tour is closed. Kept outside React so the welcome
-// questions (WelcomeGate) can stay hidden while it runs, and Settings can start it again.
+// Which step is showing, or null when the tour is closed. Kept outside React so Settings can start
+// it again.
 let current: number | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

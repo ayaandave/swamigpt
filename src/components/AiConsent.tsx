@@ -1,24 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { aiConsentAsked, answerAiConsent, onAiConsentAsk } from "@/lib/ai-consent";
+import { track } from "@/lib/events";
+import { useSettings, type AgeGroup } from "@/lib/settings";
 
-// Asked once, just before the first question is sent: what goes to the AI, who receives it, and
-// a clear yes or no. Saying no keeps lessons, meditations and the library open.
+const AGES: { id: AgeGroup; label: string }[] = [
+  { id: "under13", label: "Under 13" },
+  { id: "13plus", label: "13 or older" },
+];
+
+// Asked once, just before the first question is sent: their age group (if not known yet), what
+// goes to the AI and who receives it, and a clear yes or no. The only screen between a newcomer's
+// first question and its answer. Saying no keeps lessons, meditations and the library open.
 export function AiConsent() {
   const open = useSyncExternalStore(onAiConsentAsk, aiConsentAsked, () => false);
+  const { ageGroup } = useSettings();
+  const [age, setAge] = useState<AgeGroup | null>(null);
+  const chosen = ageGroup ?? age;
   const agree = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    agree.current?.focus();
+    if (ageGroup) agree.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && answerAiConsent(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, ageGroup]);
 
   if (!open) return null;
+
+  const yes = () => {
+    if (!chosen) return;
+    if (!ageGroup) track("onboarding_completed", { focus: "skipped", familiarity: "skipped", minutes: 0 });
+    answerAiConsent(true, chosen);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-kajal/40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center">
@@ -29,23 +46,40 @@ export function AiConsent() {
         className="arrive max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-sandal-edge bg-sandal p-6 text-left shadow-xl"
       >
         <h2 id="ai-consent-title" className="font-display text-[1.5rem] leading-[1.15]">
-          Before you ask
+          One quick thing
         </h2>
-        <p className="mt-3 text-[1.05rem]">
-          To write an answer, SwamiGPT sends your question to <strong>Anthropic</strong>, the company that makes the
-          Claude AI. It also sends your last few messages in this chat and your age group.
+
+        {!ageGroup && (
+          <fieldset className="mt-4">
+            <legend className="text-[1.05rem] font-semibold">How old are you?</legend>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              {AGES.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={age === id}
+                  onClick={() => setAge(id)}
+                  className={`min-h-12 rounded-2xl border px-4 text-[1.05rem] font-semibold ${
+                    age === id ? "border-kesar bg-sandal-deep text-kesar-deep" : "border-sandal-edge hover:border-kesar"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <p className="mt-4 text-[1rem] text-kajal-soft">
+          To answer, SwamiGPT sends your question, your last few messages and your age group to{" "}
+          <strong className="text-kajal">Anthropic</strong>, the maker of the Claude AI. They don&apos;t train on it,
+          and we never sell it. Answers you play aloud go to <strong className="text-kajal">ElevenLabs</strong> for
+          the voice. Please don&apos;t share your full name, address or phone number.{" "}
+          <Link href="/privacy" className="underline underline-offset-4">
+            Privacy policy
+          </Link>
         </p>
-        <p className="mt-3 text-[1.05rem] text-kajal-soft">
-          Anthropic uses it only to write your answer and does not train its AI on it. We never sell it. Please
-          don&apos;t share private details like your full name, address or phone number.
-        </p>
-        <p className="mt-3 text-[1.05rem] text-kajal-soft">
-          If you tap to hear an answer read aloud, its text goes to <strong>ElevenLabs</strong>, the company that
-          makes the voice.
-        </p>
-        <Link href="/privacy" className="mt-3 inline-block text-[0.95rem] underline underline-offset-4">
-          Read the privacy policy
-        </Link>
+
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -57,10 +91,11 @@ export function AiConsent() {
           <button
             ref={agree}
             type="button"
-            onClick={() => answerAiConsent(true)}
-            className="min-h-14 rounded-2xl bg-kesar px-4 text-[1.05rem] font-semibold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
+            onClick={yes}
+            disabled={!chosen}
+            className="min-h-14 rounded-2xl bg-kesar px-4 text-[1.05rem] font-semibold text-on-kesar hover:bg-kesar-deep hover:text-sandal disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-kesar disabled:hover:text-on-kesar"
           >
-            I agree
+            {chosen ? "I agree" : "Pick your age"}
           </button>
         </div>
       </div>
