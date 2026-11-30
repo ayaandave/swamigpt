@@ -117,8 +117,11 @@ export function PlusPlans({ inPopup = false }: { inPopup?: boolean }) {
           setManageUrl(APPLE_MANAGE_URL);
           show(packages.map((p) => fromApple(p, used)));
         })
-      : timeout(purchases(userId), 20000).then(async (p) => {
-          const [offerings, info] = await Promise.all([p.getOfferings(), p.getCustomerInfo()]);
+      : // The whole load has the time limit, not just the setup: getOfferings can stall too
+        timeout(
+          purchases(userId).then((p) => Promise.all([p.getOfferings(), p.getCustomerInfo()])),
+          20000,
+        ).then(([offerings, info]) => {
           if (!live) return;
           const packages = offerings.current?.availablePackages ?? [];
           setWeb(packages);

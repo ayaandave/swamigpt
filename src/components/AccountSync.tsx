@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { startAccountSync } from "@/lib/account-sync";
+import { endAccountSync, startAccountSync } from "@/lib/account-sync";
 import { setVoiceTicket } from "@/lib/speak";
 import { accessToken, useAuth } from "@/lib/supabase";
 
@@ -32,13 +32,8 @@ export function AccountSync() {
 
   useEffect(() => {
     if (!userId) return;
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    void startAccountSync(userId).then((s) => (cancelled ? s() : (stop = s)));
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
+    void startAccountSync(userId);
+    return endAccountSync; // also stops a sync that hasn't finished starting
   }, [userId]);
 
   useEffect(() => {

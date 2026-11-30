@@ -14,28 +14,49 @@ export { PLUS };
 export const plusSold = () =>
   isNativeApp() ? Boolean(PLUS.iosKey) && Capacitor.isPluginAvailable("Purchases") : PLUS.enabled;
 
-// Whether the signed-in person has Plus, read from their own row (null while checking)
+// Every usePlus on the page shares one "check again" counter, so buying Plus in the popup also
+// updates the header and the account page at once.
+let version = 0;
+const rechecks = new Set<(v: number) => void>();
+const recheckAll = () => {
+  version++;
+  rechecks.forEach((f) => f(version));
+};
+
+// Whether the signed-in person has Plus, read from their own row (null while checking).
+// The answer is kept with the account it belongs to, so after switching accounts the old
+// account's Plus never shows for the new one, even for a moment.
 export function usePlus() {
   const { user } = useAuth();
-  const [plus, setPlus] = useState<boolean | null>(null);
-  const [version, setVersion] = useState(0);
+  const userId = user?.id;
+  const [found, setFound] = useState<{ userId: string; plus: boolean } | null>(null);
+  const [v, setV] = useState(version);
+
+  useEffect(() => {
+    rechecks.add(setV);
+    return () => {
+      rechecks.delete(setV);
+    };
+  }, []);
 
   useEffect(() => {
     const sb = supabase();
-    if (!user || !sb) return;
+    if (!userId || !sb) return;
     let live = true;
     void sb
       .from("plus_members")
       .select("expires_at")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .maybeSingle()
       .then(({ data }) => {
-        if (live) setPlus(Boolean(data) && (data!.expires_at === null || new Date(data!.expires_at) > new Date()));
+        if (!live) return;
+        setFound({ userId, plus: Boolean(data) && (data!.expires_at === null || new Date(data!.expires_at) > new Date()) });
       });
     return () => {
       live = false;
     };
-  }, [user, version]);
+  }, [userId, v]);
 
-  return { plus: user ? plus : false, recheck: () => setVersion((v) => v + 1) };
+  const plus = !userId ? false : found?.userId === userId ? found.plus : null;
+  return { plus, recheck: recheckAll };
 }
