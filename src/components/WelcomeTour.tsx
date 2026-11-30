@@ -54,9 +54,11 @@ export function WelcomeTour() {
   const step = useTourStep();
   const path = usePathname();
 
-  // Starts by itself once: on Home, in the iPhone app or on a phone, after the opening animation
+  // Starts by itself once: on Home, in the iPhone app or on a phone, after the opening animation,
+  // and only once they've asked their first question (agreeing to the AI box is that moment). A
+  // newcomer's first job is to ask; the tour would cover the question box.
   useEffect(() => {
-    if (path !== "/" || getSettings().tourDone) return;
+    if (path !== "/" || getSettings().tourDone || !getSettings().aiConsent) return;
     if (!isNativeApp() && !matchMedia(PHONE).matches) return;
     const wait = (document.documentElement.dataset.intro ? INTRO_MS : 0) + 900;
     const t = setTimeout(() => {

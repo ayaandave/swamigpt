@@ -4,8 +4,8 @@ import { useSyncExternalStore } from "react";
 
 // The welcome tour: on first open, the screen dims and a gold glow moves from one real button to
 // the next, with a card saying what each one does in plain words. It ends in Settings (voice and
-// text size). Shown by itself once, in the iPhone app and on phones; anyone can replay it from
-// Settings. Drawn by components/WelcomeTour.tsx; this file holds the steps and which one is showing.
+// text size). Shown by itself once, in the iPhone app and on phones, the first time they come back
+// to Home after their first question; anyone can replay it from Settings. Drawn by components/WelcomeTour.tsx; this file holds the steps and which one is showing.
 
 export type TourStep = {
   id: string;
@@ -90,7 +90,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "done",
     title: "You're all set",
-    body: "Ask your first question whenever you're ready. You can see this tour again any time in Settings.",
+    body: "Ask anything, any time. You can see this tour again whenever you like in Settings.",
   },
 ];
 
