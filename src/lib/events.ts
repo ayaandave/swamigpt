@@ -16,6 +16,7 @@ type Events = {
   tour_started: { auto: boolean };
   tour_step_viewed: { step: string };
   tour_finished: { how: "completed" | "skipped"; step: string };
+  breathing_completed: { pattern: string; minutes: number; lift: number };
 };
 
 export function track<E extends keyof Events>(name: E, data?: Events[E]) {

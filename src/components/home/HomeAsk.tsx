@@ -10,7 +10,7 @@ import { SendIcon } from "../icons";
 
 // The home screen's question box: a gold-edged field that shows how many passages are ready to
 // search, and three questions suggested for them (from the welcome answers and the time of day).
-// A suggestion only fills the box; asking opens the chat with the question already sent.
+// Tapping a suggestion asks it straight away: one tap from the home screen to an answer.
 export function HomeAsk({ passages }: { passages?: number }) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
@@ -72,10 +72,7 @@ export function HomeAsk({ passages }: { passages?: number }) {
           <li key={q}>
             <button
               type="button"
-              onClick={() => {
-                setDraft(q);
-                document.getElementById(id)?.focus();
-              }}
+              onClick={() => go(q)}
               className="min-h-11 w-full rounded-xl border border-sandal-edge bg-sandal-deep px-3 py-2 text-left text-[0.875rem] leading-snug text-kajal hover:border-kesar/60"
             >
               {q}

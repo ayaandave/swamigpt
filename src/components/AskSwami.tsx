@@ -100,15 +100,7 @@ export function AskSwami({
     if (user && !answer.notice) conversation.current = await saveTurn(user.id, conversation.current, q, answer);
   };
 
-  // Tapping a suggestion fills the box to edit or send; it is never sent for them
-  const fill = (q: string) => {
-    setDraft(q);
-    requestAnimationFrame(() => {
-      const box = document.getElementById("ask") as HTMLTextAreaElement | null;
-      box?.focus();
-      box?.setSelectionRange(q.length, q.length);
-    });
-  };
+  // Tapping a suggestion asks it straight away (one tap to an answer, easier for kids and elders)
   const answered = turns.filter((t) => t.answer && !t.answer.notice).length;
   const chips = suggestedQuestions(isClient ? focus : null, isClient ? new Date().getHours() : 12, answered);
 
@@ -141,7 +133,7 @@ export function AskSwami({
                 <li key={q}>
                   <button
                     type="button"
-                    onClick={() => fill(q)}
+                    onClick={() => void ask(q)}
                     className="w-full min-h-14 rounded-2xl border border-sandal-edge bg-sandal-deep px-5 py-3 text-left text-[1rem] leading-snug hover:border-kesar/60"
                   >
                     {q}
@@ -176,7 +168,7 @@ export function AskSwami({
                     onSpeaking={(s) => setSpeakingId(s ? turn.id : null)}
                     onReask={(d) => ask(turn.question, d)}
                     onRetry={() => ask(turn.question, turn.depth, turn.id)}
-                    onFollowUp={i === turns.length - 1 ? fill : undefined}
+                    onFollowUp={i === turns.length - 1 ? (q) => void ask(q) : undefined}
                     disabled={thinking}
                   />
                 )}

@@ -26,6 +26,18 @@ export default function MeditatePage() {
         Choose what fits this moment. The gold circle will breathe with you.
       </p>
 
+      <Link
+        href="/meditate/breathe"
+        className="gold-tile mt-6 flex items-center gap-4 rounded-2xl p-4"
+      >
+        <span className="orb orb-glow size-14 shrink-0 rounded-full" aria-hidden="true" />
+        <span className="min-w-0">
+          <span className="font-mono text-[0.72rem] text-kesar-deep">Backed by research · 2 or 5 min</span>
+          <span className="block text-[1.1rem] font-medium leading-snug tracking-tight">Calm breathing</span>
+          <span className="block text-[0.9rem] text-kajal-soft">Breathe six times a minute and see how much calmer you feel.</span>
+        </span>
+      </Link>
+
       <FeelingPicker />
       <MeditationStats />
       <PracticeStreak className="mt-5" />

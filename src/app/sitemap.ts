@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/privacy", 0.2),
     page("/terms", 0.2),
     ...PATHS.flatMap((p) => [page(`/learn/${p.slug}`, 0.8), ...p.lessons.map((_, i) => page(lessonHref(p.slug, i), 0.7))]),
+    page("/meditate/breathe", 0.7),
     ...MEDITATIONS.map((m) => page(`/meditate/${m.slug}`, 0.7)),
     ...MANTRAS.map((m) => page(`/meditate/mantra/${m.slug}`, 0.7)),
     ...allTexts().flatMap((t) => [page(`/read/${t.id}`, 0.7), ...t.sections.map((s) => page(`/read/${t.id}/${s.key}`, 0.6))]),
