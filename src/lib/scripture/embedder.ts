@@ -13,4 +13,9 @@ env.localModelPath = path.join(process.cwd(), "data/models/");
 env.allowRemoteModels = false;
 
 let embedder: Promise<FeatureExtractionPipeline> | undefined;
-export const getEmbedder = () => (embedder ??= pipeline("feature-extraction", MODEL, { dtype: DTYPE }));
+// If loading fails once, the next search tries again instead of failing for the server's whole life
+export const getEmbedder = () =>
+  (embedder ??= pipeline("feature-extraction", MODEL, { dtype: DTYPE }).catch((error) => {
+    embedder = undefined;
+    throw error;
+  }));

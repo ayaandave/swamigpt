@@ -48,10 +48,16 @@ async function signedInUser(request: Request): Promise<string | null> {
   return error || !data.user ? null : data.user.id;
 }
 
-// Who is asking, as the database counts them: their account if signed in, otherwise their hashed address
-export async function whoIsAsking(request: Request): Promise<{ who: string; uid: string | null }> {
-  const uid = await signedInUser(request);
-  return { who: uid ? `user:${uid}` : `guest:${hashAddress(request)}`, uid };
+// Who is asking, as the database counts them: their account if signed in, otherwise their hashed address.
+// Worked out once per request (a Deeper answer takes two questions and may give them back).
+const asking = new WeakMap<Request, Promise<{ who: string; uid: string | null }>>();
+export function whoIsAsking(request: Request): Promise<{ who: string; uid: string | null }> {
+  let found = asking.get(request);
+  if (!found) {
+    found = signedInUser(request).then((uid) => ({ who: uid ? `user:${uid}` : `guest:${hashAddress(request)}`, uid }));
+    asking.set(request, found);
+  }
+  return found;
 }
 
 // If the counter itself is down, each server instance keeps a small count of its own: 3 a person

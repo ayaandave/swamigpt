@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Media and TikTok tools (kept out of git), not app code
+    "files/**",
   ]),
 ]);
 

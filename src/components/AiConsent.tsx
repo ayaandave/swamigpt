@@ -26,7 +26,7 @@ export function AiConsent() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-consent-title"
-        className="arrive w-full max-w-md rounded-3xl border border-sandal-edge bg-sandal p-6 text-left shadow-xl"
+        className="arrive max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-sandal-edge bg-sandal p-6 text-left shadow-xl"
       >
         <h2 id="ai-consent-title" className="font-display text-[1.5rem] leading-[1.15]">
           Before you ask

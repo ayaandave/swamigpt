@@ -25,9 +25,10 @@ export function ShareButton({ question, answer }: { question: string; answer: Sw
   const verse = answer.verses[0]?.verse;
   const id = answer.seal?.slice(0, 12);
   const url = id ? `${SITE}/s/${id}` : verse ? `${SITE}/v/${verse.id}` : SITE;
+  // Without a seal (crisis or child answers) only the verse is shared, never their words
   const text = [
-    `“${question}”`,
-    opening(answer.paragraphs),
+    id && `“${question}”`,
+    id && opening(answer.paragraphs),
     verse && `${whoSays(verse)}: “${verse.translation.replace(/\s*\n\s*/g, " ")}”`,
     `Read the whole answer on SwamiGPT: ${url}`,
   ]
@@ -52,7 +53,8 @@ export function ShareButton({ question, answer }: { question: string; answer: Sw
 
   const [copied, setCopied] = useState(false);
   // Saves the answer so its link works. Started on the tap but not waited for, because phones only
-  // open the share sheet straight from a tap; the link is known already, since it comes from the seal.
+  // open the share sheet straight from a tap (and apps preview the link while it's open); the link is
+  // known already, since it comes from the seal. Closing the share sheet takes it down again.
   const save = () =>
     answer.seal
       ? fetch("/api/share", {
@@ -66,8 +68,23 @@ export function ShareButton({ question, answer }: { question: string; answer: Sw
             practice: answer.practice,
             seal: answer.seal,
           }),
-        }).catch(() => null)
+        })
+          .then((r) => (r.ok ? (r.json() as Promise<{ created?: boolean }>) : null))
+          .catch(() => null)
       : Promise.resolve(null);
+
+  // Only an answer this tap published is taken down, never one they shared before
+  const unshare = (saved: ReturnType<typeof save>) =>
+    void saved.then((r) =>
+      r?.created
+        ? fetch("/api/share", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({ seal: answer.seal }),
+          }).catch(() => null)
+        : null,
+    );
 
   const share = async () => {
     const saved = save();
@@ -82,7 +99,8 @@ export function ShareButton({ question, answer }: { question: string; answer: Sw
         return;
       }
     } catch (e) {
-      if ((e as Error).name === "AbortError") return; // they closed the share sheet
+      // They closed the share sheet: the answer doesn't stay online
+      if ((e as Error).name === "AbortError") return unshare(saved);
     }
     await saved;
     await navigator.clipboard?.writeText(text).catch(() => {});

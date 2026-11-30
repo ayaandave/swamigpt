@@ -196,7 +196,7 @@ export async function POST(request: Request) {
       output_config: { effort: mode.effort, format: betaZodOutputFormat(Reply) },
       system: [{ type: "text", text: SWAMI_SYSTEM_PROMPT + OUTPUT_RULES, cache_control: { type: "ephemeral" } }],
       messages,
-    });
+    }, { signal: request.signal }); // Stop (or leaving the page) stops the AI too, so nothing is paid for an unread answer
 
     logCost(res.usage, res.model);
     const reply = res.stop_reason === "refusal" ? null : res.parsed_output;

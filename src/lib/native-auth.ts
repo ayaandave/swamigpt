@@ -8,6 +8,10 @@ import { supabase } from "./supabase";
 
 export const APP_AUTH_REDIRECT = "com.swamigpt.app://auth/callback";
 let sheetOpen = false; // whether Safari's sign-in sheet is showing
+// When this phone last started a Google sign-in, so a sign-in link sent by someone else (which would
+// sign this phone into their account) is ignored
+let startedAt = 0;
+const SIGN_IN_WINDOW = 15 * 60_000;
 
 export async function nativeOAuth(provider: "google"): Promise<string | null> {
   const sb = supabase();
@@ -18,6 +22,7 @@ export async function nativeOAuth(provider: "google"): Promise<string | null> {
   });
   if (error || !data.url) return error?.message ?? "Couldn't start sign-in";
   const { Browser } = await import("@capacitor/browser");
+  startedAt = Date.now();
   await Browser.open({ url: data.url, presentationStyle: "popover" });
   sheetOpen = true;
   return null;
@@ -31,6 +36,8 @@ export async function finishNativeOAuth(url: string): Promise<string | null> {
     const { Browser } = await import("@capacitor/browser");
     await Browser.close().catch(() => {});
   }
+  if (!startedAt || Date.now() - startedAt > SIGN_IN_WINDOW) return "Sign-in didn't finish. Please try again.";
+  startedAt = 0;
   const sb = supabase();
   if (!sb) return "Accounts aren't set up";
   const u = new URL(url);

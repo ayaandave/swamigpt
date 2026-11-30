@@ -107,7 +107,7 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t md:hidden border-sandal-edge bg-sandal/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
-      <ul className={`mx-auto grid max-w-3xl ${tabs.length === 6 ? "grid-cols-6" : "grid-cols-4"}`}>
+      <ul className={`mx-auto grid max-w-3xl ${({ 4: "grid-cols-4", 5: "grid-cols-5", 6: "grid-cols-6" } as Record<number, string>)[tabs.length] ?? "grid-cols-4"}`}>
         {tabs.map(({ href, label, short, Icon, also }) => {
           const active = isActive(path, href, also);
           return (
