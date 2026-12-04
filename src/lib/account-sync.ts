@@ -14,8 +14,11 @@ import { supabase } from "./supabase";
 type Remote = { settings: Partial<Settings>; age_group: Settings["ageGroup"] };
 type Sb = NonNullable<ReturnType<typeof supabase>>;
 
+// Apple Health stays on this phone only: Apple's permission is per phone, so one phone's choice
+// must never switch it on or off on another
 const synced = (s: Settings) => {
-  const { ageGroup, ...rest } = s;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { ageGroup, appleHealth, ...rest } = s;
   return { settings: rest, age_group: ageGroup };
 };
 
@@ -113,7 +116,9 @@ export async function startAccountSync(userId: string): Promise<() => void> {
   const { data: profile } = await sb.from("profiles").select("settings, age_group").eq("id", userId).maybeSingle<Remote>();
   if (!alive()) return stopped;
   if (profile && Object.keys(profile.settings).length) {
-    updateSettings({ ...profile.settings, ...(profile.age_group ? { ageGroup: profile.age_group } : {}) });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { appleHealth, ...fromAccount } = profile.settings; // never taken from the account (see synced)
+    updateSettings({ ...fromAccount, ...(profile.age_group ? { ageGroup: profile.age_group } : {}) });
   } else {
     await sb.from("profiles").upsert({ id: userId, ...synced(getSettings()) });
     if (!alive()) return stopped;

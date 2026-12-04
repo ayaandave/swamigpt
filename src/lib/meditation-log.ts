@@ -1,6 +1,7 @@
 "use client";
 
 import { markPractice } from "./practice";
+import { saveToHealth } from "./health";
 import { createLocalStore } from "./store";
 
 // Finished meditation sessions. Kept on this device and, when signed in, added to the account's
@@ -28,6 +29,7 @@ export function logSession(minutes: number) {
     pendingMinutes: p.minutes + minutes,
   });
   markPractice();
+  saveToHealth(minutes); // Apple Health, if they turned it on
   listeners.forEach((f) => f());
 }
 

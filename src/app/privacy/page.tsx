@@ -84,6 +84,19 @@ export default function PrivacyPage() {
       </section>
 
       <section>
+        <h2>Apple Health</h2>
+        <p>
+          In the iPhone app you can turn on Apple Health in Settings. Then, each time you finish a meditation or a
+          breathing session, SwamiGPT saves its length to Apple Health as Mindful Minutes.
+        </p>
+        <p>
+          That is all it does. SwamiGPT never reads anything from Apple Health. The minutes are saved on your iPhone
+          by Apple, are never sent to us, and are never used for ads or shared with anyone. You can turn it off in
+          Settings, or in the Health app.
+        </p>
+      </section>
+
+      <section>
         <h2>Who helps us run SwamiGPT</h2>
         <p>These companies handle information only to provide their part of the service:</p>
         <ul>

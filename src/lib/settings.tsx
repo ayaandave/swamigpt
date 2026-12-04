@@ -25,6 +25,7 @@ export type Settings = {
   focus: Focus | null; // "What brings you here?"
   familiarity: Familiarity | null; // "How well do you know the Gita?"
   dailyMinutes: 1 | 5 | 10 | null; // "How much time do you have each day?"
+  appleHealth: boolean; // iPhone app: save finished meditations to Apple Health as Mindful Minutes
   tourDone: boolean; // finished or skipped the welcome tour (lib/tour.ts), so it doesn't start again
 };
 
@@ -44,6 +45,7 @@ const store = createLocalStore<Settings>(KEY, {
   focus: null,
   familiarity: null,
   dailyMinutes: null,
+  appleHealth: false,
   tourDone: false,
 });
 

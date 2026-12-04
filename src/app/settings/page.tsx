@@ -10,6 +10,7 @@ import { VOICES } from "@/lib/voices";
 import { speak, stopSpeaking } from "@/lib/speak";
 import { Om } from "@/components/Om";
 import { MorningVerse } from "@/components/MorningVerse";
+import { AppleHealth } from "@/components/AppleHealth";
 import { EmailPrefs } from "@/components/EmailPrefs";
 import { CheckIcon, SpeakerIcon, StopIcon } from "@/components/icons";
 
@@ -149,6 +150,7 @@ export default function SettingsPage() {
       />
 
       <MorningVerse />
+      <AppleHealth />
       <EmailPrefs />
 
       <Link
