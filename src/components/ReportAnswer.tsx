@@ -95,7 +95,7 @@ export function ReportAnswer({ question, answer, depth }: { question: string; an
           value={note}
           onChange={(e) => setNote(e.target.value.slice(0, 500))}
           rows={3}
-          className="rounded-xl border border-sandal-edge bg-white/60 px-4 py-3 text-[1.05rem] focus:border-kesar focus:outline-none"
+          className="rounded-xl border border-sandal-edge bg-sandal-deep px-4 py-3 text-[1.05rem] text-kajal focus:border-kesar focus:outline-none"
         />
       </label>
       <p className="text-[0.9rem] text-kajal-soft">

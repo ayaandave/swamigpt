@@ -284,10 +284,10 @@ function Science({ pattern }: { pattern: Pattern }) {
           <p key={p}>{p}</p>
         ))}
         <p className="text-kajal-soft">{SCIENCE.tradition}</p>
-        <ul className="flex flex-col gap-1.5 text-[0.8rem] text-kajal-soft">
+        <ul className="flex flex-col text-[0.8rem] text-kajal-soft">
           {SCIENCE.sources.map((s) => (
             <li key={s.href}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-kajal">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center underline underline-offset-2 hover:text-kajal">
                 {s.label}
               </a>
             </li>

@@ -43,7 +43,7 @@ export function Header() {
   // Sizes here are in px, not rem, so the header still fits a phone at the largest text size
   return (
     <header className="relative z-10 mx-auto flex w-full max-w-3xl items-center md:max-w-5xl justify-between gap-2 px-[16px] pt-[max(16px,env(safe-area-inset-top))] sm:px-6">
-      <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full" aria-label="SwamiGPT home">
+      <Link href="/" className="flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-full" aria-label="SwamiGPT home">
         <OmMark size={34} />
         {/* Hidden on small tablets, where the four section links need the room */}
         <span className="hidden font-display text-[20px] tracking-tight min-[400px]:inline sm:text-[24px] md:hidden lg:inline">SwamiGPT</span>

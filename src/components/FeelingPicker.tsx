@@ -37,7 +37,7 @@ export function FeelingPicker() {
             type="button"
             aria-pressed={picked === i}
             onClick={() => setPicked(i)}
-            className={`min-h-10 rounded-full border px-4 text-[0.85rem] font-medium transition-colors ${
+            className={`min-h-12 rounded-full border px-4 text-[0.85rem] font-medium transition-colors ${
               picked === i
                 ? "border-kesar bg-kesar text-black"
                 : "border-sandal-edge bg-sandal text-kajal hover:border-kesar/60"

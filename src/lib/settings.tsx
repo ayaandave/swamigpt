@@ -51,9 +51,11 @@ const store = createLocalStore<Settings>(KEY, {
 // trackpad) stay dark unless Light is picked in Settings.
 const COMPUTER = "(hover: hover) and (pointer: fine)";
 
-// Runs in <head> before first paint so the chosen text size and theme never flicker
-// and returning visitors never see the welcome gate flash.
-export const settingsScript = `try{var s=JSON.parse(localStorage.getItem("${KEY}")||"{}"),d=document.documentElement.dataset;if(s.textSize&&s.textSize!=="regular")d.text=s.textSize;if(s.theme==="dark"||s.theme==="light")d.theme=s.theme;else if(matchMedia("${COMPUTER}").matches)d.theme="dark";}catch(e){}`;
+// Runs in <head> before first paint so the chosen text size and theme never flicker.
+// Also reads the iPhone's own text size (Dynamic Type): Apple's "-apple-system-body" font is 17px at
+// the phone's default size and grows when someone makes text bigger in Settings. The ratio goes in
+// --dt (only ever bigger, at most double), which the root font size in globals.css multiplies by.
+export const settingsScript = `try{var s=JSON.parse(localStorage.getItem("${KEY}")||"{}"),d=document.documentElement.dataset;if(s.textSize&&s.textSize!=="regular")d.text=s.textSize;if(s.theme==="dark"||s.theme==="light")d.theme=s.theme;else if(matchMedia("${COMPUTER}").matches)d.theme="dark";}catch(e){}try{if(CSS.supports("font","-apple-system-body")){var e=document.createElement("p");e.style.cssText="font:-apple-system-body;position:absolute;visibility:hidden";document.documentElement.appendChild(e);var z=parseFloat(getComputedStyle(e).fontSize)/17;e.remove();if(z>1.02)document.documentElement.style.setProperty("--dt",Math.min(z,2).toFixed(3))}}catch(e){}`;
 
 export const getSettings = store.get;
 export const onSettingsChange = store.onChange;

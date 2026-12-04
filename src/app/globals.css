@@ -119,26 +119,30 @@
   --font-deva: var(--font-tiro), "Kohinoor Devanagari", serif;
 }
 
-/* Text size: a calm 16px base, with two larger steps for elders */
+/* Text size: a calm 16px base, with two larger steps for elders. --dt is the iPhone's own text
+   size setting (Dynamic Type), read by settingsScript: 1 normally, up to 2 when someone has made
+   text bigger on their phone, so the app follows it on top of the Aa button. */
 html {
-  font-size: 100%;
+  font-size: calc(100% * var(--dt, 1));
+  /* No double-tap zoom: taps register straight away instead of after a short wait */
+  touch-action: manipulation;
 }
 html[data-text="large"] {
-  font-size: 112.5%;
+  font-size: calc(112.5% * var(--dt, 1));
 }
 html[data-text="larger"] {
-  font-size: 125%;
+  font-size: calc(125% * var(--dt, 1));
 }
 /* Laptops sit further from the eye, so everything steps up once */
 @media (min-width: 1024px) {
   html {
-    font-size: 112.5%;
+    font-size: calc(112.5% * var(--dt, 1));
   }
   html[data-text="large"] {
-    font-size: 125%;
+    font-size: calc(125% * var(--dt, 1));
   }
   html[data-text="larger"] {
-    font-size: 137.5%;
+    font-size: calc(137.5% * var(--dt, 1));
   }
 }
 

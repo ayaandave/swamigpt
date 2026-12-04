@@ -61,7 +61,7 @@ export default async function MantraPage(props: PageProps<"/meditate/mantra/[slu
         <section key={i} aria-label={part.name ?? m.title} className="mt-10">
           {part.name && <h2 className="font-display text-[1.3rem] leading-tight">{part.name}</h2>}
 
-          <div className="mt-4 rounded-2xl border border-sandal-edge bg-white/40 px-6 py-6">
+          <div className="mt-4 rounded-2xl border border-sandal-edge bg-sandal-deep px-6 py-6">
             {part.lines.map((line) => (
               <p key={line.sa} className="py-1.5">
                 <span lang="sa" className="block font-display text-[1.25rem] leading-[1.7]">

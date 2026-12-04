@@ -243,7 +243,7 @@ export function MeditationPlayer({ meditation }: { meditation: Meditation }) {
 
   // A small segmented control, like the mockup's voice picker
   const seg = (on: boolean) =>
-    `flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[0.85rem] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kesar ${
+    `flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[0.85rem] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kesar ${
       on ? "bg-night-soft text-kajal" : "text-kajal-soft hover:text-kajal"
     }`;
 

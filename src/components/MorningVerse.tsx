@@ -31,6 +31,13 @@ export function MorningVerse() {
     <section className="mt-12">
       <h2 className="font-display text-[1.3rem]">Morning verse</h2>
       <p className="mt-1 text-[1rem] text-kajal-soft">A gentle notification each day with today&apos;s verse.</p>
+      {/* Said before iOS asks, so the permission box isn't a surprise (people allow more often) */}
+      {!dailyVerse.on && (
+        <p className="mt-2 text-[0.95rem] text-kajal-soft">
+          When you tap Turn on, your iPhone will ask if SwamiGPT may send notifications. Tap Allow. Just one a
+          day, at the time you pick.
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button
           type="button"
@@ -47,7 +54,7 @@ export function MorningVerse() {
             type="time"
             value={dailyVerse.time}
             onChange={(e) => void set(dailyVerse.on, e.target.value || "07:30")}
-            className="min-h-12 rounded-xl border border-sandal-edge bg-white/60 px-3 text-[1.05rem]"
+            className="min-h-12 rounded-xl border border-sandal-edge bg-sandal-deep px-3 text-[1.05rem] text-kajal"
           />
         </label>
       </div>
