@@ -12,6 +12,7 @@ export type SwamiAnswer = {
   signInPrompt?: boolean; // show "Sign in for more questions"
   plusPrompt?: boolean; // show "See SwamiGPT Plus"
   left?: number; // questions left today, from the server (not saved)
+  remembered?: string[]; // notes Swami saved from this answer (lib/memory.ts); not kept in history
   seal?: string; // proof SwamiGPT wrote this answer, so it can be shared (src/lib/share.ts)
 };
 

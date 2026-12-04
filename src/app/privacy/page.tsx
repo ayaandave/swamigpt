@@ -53,6 +53,11 @@ export default function PrivacyPage() {
             Your conversations (questions and answers), so you can come back to them. They are stored in our
             database, where the small team that runs SwamiGPT is able to see them.
           </li>
+          <li>
+            Short notes Swami keeps about your life from your questions, like &ldquo;has a big exam in May&rdquo;, so
+            later answers fit you. Never names or contact details, nothing from a crisis message, and none at all for
+            children under 13. You can see, delete or turn off these notes in Settings.
+          </li>
           <li>Your settings, your age group and your lesson progress, so they follow you to every device.</li>
           <li>Daily counts of questions and read-aloud audio, linked to your account.</li>
           <li>If you join SwamiGPT Plus: which plan you have and when it renews.</li>
@@ -102,7 +107,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Anthropic</strong> writes the answers. It receives your question, a few recent messages from the
-            same conversation, and your age group. Its terms for apps like ours say it doesn&apos;t train its AI on
+            same conversation, your age group, and, if you have an account, the notes Swami keeps about you. Its terms for apps like ours say it doesn&apos;t train its AI on
             this information.
           </li>
           <li>
@@ -146,6 +151,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Use SwamiGPT without an account.</li>
           <li>Delete single conversations, or your whole account, any time.</li>
+          <li>See, delete or turn off the notes Swami keeps about you, in Settings.</li>
           <li>
             Ask us for a copy of your information, or to correct or delete it, at{" "}
             <a href={`mailto:${CONTACT}`} className="underline underline-offset-2">

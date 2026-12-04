@@ -57,6 +57,7 @@ async function fetchAnswer(
         lesson,
         about,
         stream: Boolean(onPartial),
+        memory: getSettings().memory,
         history: history.slice(-3).map((t) => ({ question: t.question, answer: asText(t.answer).slice(0, 4000) })),
       }),
     });

@@ -12,7 +12,8 @@ import { attribution, getPassageById } from "@/lib/scripture/library";
 import { searchPassages } from "@/lib/scripture/search";
 import { SWAMI_SYSTEM_PROMPT } from "@/lib/swami-prompt";
 import { CRISIS, CRISIS_HELP, type SwamiAnswer } from "@/lib/swami";
-import { returnQuestion, takeQuestion } from "@/lib/limits";
+import { returnQuestion, takeQuestion, whoIsAsking } from "@/lib/limits";
+import { cleanNotes, loadMemory, saveNotes } from "@/lib/memory";
 import { sealAnswer } from "@/lib/share";
 import { partialParagraphs } from "@/lib/partial-paragraphs";
 
@@ -31,6 +32,8 @@ const Body = z.object({
     .default([]),
   // Send the paragraphs as they are written (lines of JSON), so the answer appears word by word
   stream: z.boolean().default(false),
+  // "Swami remembers you" switched off in Settings on this device (the account's setting counts too)
+  memory: z.boolean().default(true),
 });
 
 const Reply = z.object({
@@ -38,6 +41,7 @@ const Reply = z.object({
   verses: z.array(z.object({ id: z.string(), meaning: z.string() })),
   practice: z.object({ slug: z.string(), why: z.string() }).nullable(),
   crisis: z.boolean(),
+  remember: z.array(z.string()),
 });
 
 // What the Swami can point to at the end of an answer
@@ -65,11 +69,19 @@ Output format:
 - verses: the passages you quote (at most one in simpler mode, up to four in deeper mode; none if nothing fits, and none in a crisis), each by its id exactly as given, with "meaning": one sentence. In simpler mode it starts "For you, this means" and connects it to their situation; in deeper mode it says what the passage shows about the question. The translations are over a century old, so this line also puts it in today's words.
 - practice: the slug of one meditation or lesson from the list below that helps right now, with "why": one short line saying why, written to them. null if none fits.
 - crisis: true only if the person may be at risk of harming themselves or others.
+- remember: zero to two short notes worth knowing in later conversations with this person: lasting facts about their life or what they are working through, under 15 words each, written about them ("has a big chemistry exam in May", "grieving their grandfather, who died last month", "was raised Christian and is new to Hindu ideas"). Never names of people, schools or places, and no contact details: say "their best friend", not a name. Nothing you already know about them. Leave it empty for small talk, for questions with nothing personal in them, when you are told memory is off, and always in a crisis.
 
 The passages are search results from several texts, so some will not fit. Each shows where it comes from and who is speaking.
 
 Meditations and lessons in the app:
 ${PRACTICE_LIST}`;
+
+// What the Swami remembers from earlier conversations (lib/memory.ts), given with the question
+const memoryNote = (notes: string[]) =>
+  notes.length
+    ? `<what_you_remember>\n${notes.map((n) => `- ${n}`).join("\n")}\n</what_you_remember>\nThings this person told you in earlier conversations. Use one only when it truly helps this answer, naturally and briefly (it can be as simple as "How did the exam go?"). Never list them back, never mention that you keep notes, and never let an old note outweigh what they are telling you now.\n\n`
+    : "";
+const MEMORY_OFF = "\nMemory is off for this person: leave remember empty.";
 
 const KID_NOTE =
   "\nThe person asking is under 13. Use short sentences and words a child knows, prefer a story (Ramayana, Mahabharata, Panchatantra) to an abstract idea, and be extra gentle.";
@@ -126,6 +138,8 @@ export async function POST(request: Request) {
   }
   const { question, depth, ageGroup, history, lesson, about, stream } = parsed.data;
   const reading = about ? getPassageById(about) : undefined;
+  // Swami remembers signed-in people, never children, and never anything from a crisis message
+  const remembering = parsed.data.memory && ageGroup !== "under13" && !CRISIS.test(question);
 
   // Each real answer costs money, so count it against today's allowance first
   const left = await takeQuestion(request).catch((error) => {
@@ -155,10 +169,14 @@ export async function POST(request: Request) {
   // Search on the follow-up plus the previous question, so "what about at work?" still finds something
   const searchText = [lesson?.title, reading?.translation, history.at(-1)?.question, question].filter(Boolean).join("\n");
   const mode = depth === "deeper" ? DEEPER : SIMPLER;
-  const found = await searchPassages(searchText, mode.passages).catch((error) => {
-    console.error("search failed", error);
-    return null;
-  });
+  const { uid } = await whoIsAsking(request);
+  const [found, memory] = await Promise.all([
+    searchPassages(searchText, mode.passages).catch((error) => {
+      console.error("search failed", error);
+      return null;
+    }),
+    uid && remembering ? loadMemory(uid) : { on: false, notes: [] as string[] },
+  ]);
   if (!found) return failed("failed", 502);
   // The passage they were reading always goes in first, so "this passage" can't be mistaken for
   // another text's verse with the same number
@@ -186,7 +204,7 @@ export async function POST(request: Request) {
     ]),
     {
       role: "user",
-      content: `<passages>\n${passageText}\n</passages>\n\n${lesson ? lessonNote(lesson) : ""}${reading ? readingNote(reading.id) : ""}Depth setting: ${depth}${ageGroup === "under13" ? KID_NOTE : ""}\n\n${question}`,
+      content: `<passages>\n${passageText}\n</passages>\n\n${memoryNote(memory.notes)}${lesson ? lessonNote(lesson) : ""}${reading ? readingNote(reading.id) : ""}Depth setting: ${depth}${ageGroup === "under13" ? KID_NOTE : ""}${memory.on ? "" : MEMORY_OFF}\n\n${question}`,
     },
   ];
 
@@ -200,8 +218,14 @@ export async function POST(request: Request) {
     messages,
   };
 
+  // New notes about them, saved once the answer is ready. Never from a crisis answer.
+  const remember = async (reply: z.infer<typeof Reply>): Promise<string[]> => {
+    if (!uid || !memory.on || reply.crisis) return [];
+    return saveNotes(uid, cleanNotes(reply.remember, memory.notes)).catch(() => []);
+  };
+
   // The finished reply, checked against the library, ready for the app
-  const toAnswer = (reply: z.infer<typeof Reply>) => {
+  const toAnswer = (reply: z.infer<typeof Reply>, remembered: string[] = []) => {
     const answer: SwamiAnswer = {
       paragraphs: reply.paragraphs.filter((p) => p.trim()),
       // Never show a verse the model didn't get from the library
@@ -235,6 +259,8 @@ export async function POST(request: Request) {
         practice: answer.practice,
       });
     }
+    // What Swami will remember from this answer, so the app can say so (not kept in history)
+    if (remembered.length && !answer.help) answer.remembered = remembered;
     // How many questions are left today, so the app can mention Plus before they run out
     return left === null ? answer : { ...answer, left };
   };
@@ -274,7 +300,7 @@ export async function POST(request: Request) {
             if (taken) await returnQuestion(request, taken);
             send({ error: "no_answer" });
           } else {
-            send({ answer: toAnswer(reply) });
+            send({ answer: toAnswer(reply, await remember(reply)) });
           }
         } catch (error) {
           if (!request.signal.aborted) console.error("ask failed", error);
@@ -306,7 +332,7 @@ export async function POST(request: Request) {
     if (!reply) {
       return failed("no_answer", 502);
     }
-    return Response.json(toAnswer(reply));
+    return Response.json(toAnswer(reply, await remember(reply)));
   } catch (error) {
     const { error: code, status } = errorCode(error);
     if (code === "failed") console.error("ask failed", error);

@@ -26,6 +26,8 @@ export type Settings = {
   familiarity: Familiarity | null; // "How well do you know the Gita?"
   dailyMinutes: 1 | 5 | 10 | null; // "How much time do you have each day?"
   appleHealth: boolean; // iPhone app: save finished meditations to Apple Health as Mindful Minutes
+  memory: boolean; // "Swami remembers you": notes from answers are saved and used later (signed in only)
+  memoryNoticeSeen: boolean; // has seen the one-time "Swami will remember…" line under an answer
   tourDone: boolean; // finished or skipped the welcome tour (lib/tour.ts), so it doesn't start again
 };
 
@@ -47,6 +49,8 @@ const store = createLocalStore<Settings>(KEY, {
   dailyMinutes: null,
   appleHealth: false,
   tourDone: false,
+  memory: true,
+  memoryNoticeSeen: false,
 });
 
 // "Match my phone" follows a phone's own light or dark setting; laptops and desktops (a mouse or

@@ -22,6 +22,7 @@ import { ShareButton } from "./ShareButton";
 import { ReportAnswer } from "./ReportAnswer";
 import { AnswerFeedback } from "./AnswerFeedback";
 import { CheckIcon, MicIcon, SendIcon, StopIcon } from "./icons";
+import { MemoryNotice } from "./SwamiMemory";
 
 // The longest question the server accepts (app/api/ask), so nothing typed is ever thrown away
 const MAX_QUESTION = 2000;
@@ -300,6 +301,7 @@ function Answer({
           <span className="text-[1rem] text-kajal-soft">{answer.practice.why}</span>
         </Link>
       )}
+      {answer.remembered && answer.remembered.length > 0 && <MemoryNotice notes={answer.remembered} />}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {/* Not saved: an answer can repeat something personal, so its audio is never kept */}
         <ListenButton text={spoken} onSpeakingChange={onSpeaking} />

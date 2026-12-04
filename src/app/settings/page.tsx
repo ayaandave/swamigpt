@@ -12,6 +12,7 @@ import { Om } from "@/components/Om";
 import { MorningVerse } from "@/components/MorningVerse";
 import { AppleHealth } from "@/components/AppleHealth";
 import { EmailPrefs } from "@/components/EmailPrefs";
+import { SwamiMemory } from "@/components/SwamiMemory";
 import { CheckIcon, SpeakerIcon, StopIcon } from "@/components/icons";
 
 const TEXT_SIZES: { id: TextSize; label: string; sample: string }[] = [
@@ -149,6 +150,7 @@ export default function SettingsPage() {
         onChange={(v) => s.update({ depth: v as Depth })}
       />
 
+      <SwamiMemory />
       <MorningVerse />
       <AppleHealth />
       <EmailPrefs />
