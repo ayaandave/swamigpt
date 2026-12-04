@@ -21,7 +21,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           justifyContent: "center",
           padding: "24px",
           textAlign: "center",
-          background: "#000000",
+          background: "#0d0d0f",
           color: "#f4f3ef",
           fontFamily: "-apple-system, system-ui, sans-serif",
         }}

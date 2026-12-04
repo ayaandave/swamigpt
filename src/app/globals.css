@@ -16,9 +16,9 @@
   night        meditation and verse panels: a slightly lifted surface
 */
 :root {
-  --sandal: #000000;
-  --sandal-deep: #0e0e10;
-  --sandal-edge: #232326;
+  --sandal: #0d0d0f; /* near-black, not pure black: white text on #000 blurs ("halation") for older eyes */
+  --sandal-deep: #17171a;
+  --sandal-edge: #2a2a2e;
   --kajal: #f4f3ef;
   --kajal-soft: #9a9994;
   --kesar: #e3b341;

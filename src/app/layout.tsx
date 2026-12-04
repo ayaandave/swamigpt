@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0d0f" },
     { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
   ],
   viewportFit: "cover", // lets the safe-area insets reach under the iPhone notch and home bar

@@ -1,13 +1,13 @@
 // The opening: "SwamiGPT" decodes into place in thick gold letters, a shine sweeps across it, a
 // thin gold line draws under it and the one-liner fades in; then the page rises in. About a
-// second, once each time SwamiGPT is opened (a new app launch or browser visit; sessionStorage
-// forgets when it closes).
+// second, once a day: the first time SwamiGPT is opened each day, so daily users aren't made to
+// watch it on every visit (the phone's local date is kept in localStorage).
 // This script runs in the page head before anything paints and sets html[data-intro], which shows
 // the overlay and starts the animations in CSS (see .brand-intro in globals.css). It is skipped
 // for people who ask their phone to reduce motion.
 export const INTRO_KEY = "swamigpt.introShown";
 export const INTRO_MS = 1300; // when the last part of the opening has finished
-export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem("${INTRO_KEY}"))return;sessionStorage.setItem("${INTRO_KEY}","1");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.intro="1"}catch(e){}})()`;
+export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;var t=new Date().toDateString();if(localStorage.getItem("${INTRO_KEY}")===t)return;localStorage.setItem("${INTRO_KEY}",t);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.intro="1"}catch(e){}})()`;
 // Scrambles the letters for their first moments, then locks each in turn, left to right. Runs
 // inline right after the overlay's markup, so it starts before the page's JavaScript arrives.
 export const INTRO_WORD = "SwamiGPT";

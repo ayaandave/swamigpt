@@ -262,7 +262,14 @@ function Answer({
       {answer.plusPrompt && <SeePlusButton />}
       {answer.verses.map(({ verse, meaning }) => (
         <div key={verse.id} className="mt-1 flex flex-col gap-3">
-          <p className="text-[0.9rem] text-kajal-soft">{whoSays(verse)}:</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9rem] text-kajal-soft">
+            {whoSays(verse)}:
+            {/* Shows it's a real passage from the library, not words the AI made up */}
+            <span className="inline-flex items-center gap-1 rounded-full border border-kesar/50 px-2 py-0.5 text-[0.72rem] font-medium text-kesar-deep">
+              <CheckIcon className="size-3" />
+              From the scripture library
+            </span>
+          </p>
           <VerseCard verse={verse} />
           <p className="max-w-[62ch] text-[1rem] leading-[1.65] text-kajal">
             <span className="font-medium text-kesar-deep">For you: </span>
