@@ -49,6 +49,9 @@ export function BreathingPlayer() {
     const id = setInterval(() => {
       const e = (performance.now() - started.current) / 1000;
       if (e >= total) {
+        // Stop the clock at once: a slow phone can tick again before React re-renders, which
+        // used to log the session twice (double totals and two Apple Health entries)
+        clearInterval(id);
         setElapsed(total);
         setRunning(false);
         logSession(minutes);
