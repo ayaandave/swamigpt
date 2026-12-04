@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/focus-trap";
 import { getSettings, useSettings, type TextSize } from "@/lib/settings";
 import { TOUR_STEPS, setTourStep, startTour, useTourStep } from "@/lib/tour";
 import { isNativeApp } from "@/lib/native";
@@ -82,6 +83,7 @@ function Tour({ index }: { index: number }) {
   const [cardH, setCardH] = useState(0);
   const [reading, setReading] = useState(false);
   const card = useRef<HTMLDivElement>(null);
+  useFocusTrap(card, true);
   const safeTop = useRef<HTMLDivElement>(null);
   const safeBottom = useRef<HTMLDivElement>(null);
 

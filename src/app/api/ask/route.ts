@@ -14,6 +14,7 @@ import { SWAMI_SYSTEM_PROMPT } from "@/lib/swami-prompt";
 import { CRISIS, CRISIS_HELP, type SwamiAnswer } from "@/lib/swami";
 import { returnQuestion, takeQuestion } from "@/lib/limits";
 import { sealAnswer } from "@/lib/share";
+import { partialParagraphs } from "@/lib/partial-paragraphs";
 
 const Body = z.object({
   question: z.string().trim().min(1).max(2000),
@@ -28,6 +29,8 @@ const Body = z.object({
     .array(z.object({ question: z.string().max(2000), answer: z.string().max(4000) }))
     .max(4)
     .default([]),
+  // Send the paragraphs as they are written (lines of JSON), so the answer appears word by word
+  stream: z.boolean().default(false),
 });
 
 const Reply = z.object({
@@ -121,7 +124,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
-  const { question, depth, ageGroup, history, lesson, about } = parsed.data;
+  const { question, depth, ageGroup, history, lesson, about, stream } = parsed.data;
   const reading = about ? getPassageById(about) : undefined;
 
   // Each real answer costs money, so count it against today's allowance first
@@ -187,23 +190,18 @@ export async function POST(request: Request) {
     },
   ];
 
-  try {
-    const res = await client.beta.messages.parse({
-      model: MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: mode.effort, format: betaZodOutputFormat(Reply) },
-      system: [{ type: "text", text: SWAMI_SYSTEM_PROMPT + OUTPUT_RULES, cache_control: { type: "ephemeral" } }],
-      messages,
-    }, { signal: request.signal }); // Stop (or leaving the page) stops the AI too, so nothing is paid for an unread answer
+  const params = {
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"] as Anthropic.AnthropicBeta[],
+    fallbacks: "default" as const,
+    output_config: { effort: mode.effort, format: betaZodOutputFormat(Reply) },
+    system: [{ type: "text" as const, text: SWAMI_SYSTEM_PROMPT + OUTPUT_RULES, cache_control: { type: "ephemeral" as const } }],
+    messages,
+  };
 
-    logCost(res.usage, res.model);
-    const reply = res.stop_reason === "refusal" ? null : res.parsed_output;
-    if (!reply) {
-      return failed("no_answer", 502);
-    }
-
+  // The finished reply, checked against the library, ready for the app
+  const toAnswer = (reply: z.infer<typeof Reply>) => {
     const answer: SwamiAnswer = {
       paragraphs: reply.paragraphs.filter((p) => p.trim()),
       // Never show a verse the model didn't get from the library
@@ -238,15 +236,80 @@ export async function POST(request: Request) {
       });
     }
     // How many questions are left today, so the app can mention Plus before they run out
-    return Response.json(left === null ? answer : { ...answer, left });
+    return left === null ? answer : { ...answer, left };
+  };
+
+  const errorCode = (error: unknown) =>
+    error instanceof Anthropic.AuthenticationError
+      ? { error: "not_configured", status: 503 }
+      : error instanceof Anthropic.RateLimitError
+        ? { error: "busy", status: 429 }
+        : { error: "failed", status: 502 };
+
+  if (stream) {
+    // One line of JSON per update: {"paragraphs":[…]} while writing, then {"answer":…} or {"error":…}
+    const enc = new TextEncoder();
+    const body = new ReadableStream({
+      async start(controller) {
+        const send = (o: unknown) => controller.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+        try {
+          const s = client.beta.messages.stream(params, { signal: request.signal });
+          let shown = "";
+          let lastSent = 0;
+          s.on("text", (_delta, snapshot) => {
+            // A few updates a second is smooth enough, and keeps the phone from redrawing every word
+            const now = Date.now();
+            if (now - lastSent < 120) return;
+            const paragraphs = partialParagraphs(snapshot);
+            const key = paragraphs.join("\n");
+            if (!paragraphs.length || key === shown) return;
+            shown = key;
+            lastSent = now;
+            send({ paragraphs });
+          });
+          const res = await s.finalMessage();
+          logCost(res.usage, res.model);
+          const reply = res.stop_reason === "refusal" ? null : res.parsed_output;
+          if (!reply) {
+            if (taken) await returnQuestion(request, taken);
+            send({ error: "no_answer" });
+          } else {
+            send({ answer: toAnswer(reply) });
+          }
+        } catch (error) {
+          if (!request.signal.aborted) console.error("ask failed", error);
+          if (taken) await returnQuestion(request, taken).catch(() => {});
+          try {
+            send({ error: errorCode(error).error });
+          } catch {
+            // They left: nobody to tell
+          }
+        }
+        try {
+          controller.close();
+        } catch {
+          // Already closed because they left
+        }
+      },
+    });
+    return new Response(body, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
+    });
+  }
+
+  try {
+    // Stop (or leaving the page) stops the AI too, so nothing is paid for an unread answer
+    const res = await client.beta.messages.parse(params, { signal: request.signal });
+
+    logCost(res.usage, res.model);
+    const reply = res.stop_reason === "refusal" ? null : res.parsed_output;
+    if (!reply) {
+      return failed("no_answer", 502);
+    }
+    return Response.json(toAnswer(reply));
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) {
-      return failed("not_configured", 503);
-    }
-    if (error instanceof Anthropic.RateLimitError) {
-      return failed("busy", 429);
-    }
-    console.error("ask failed", error);
-    return failed("failed", 502);
+    const { error: code, status } = errorCode(error);
+    if (code === "failed") console.error("ask failed", error);
+    return failed(code, status);
   }
 }

@@ -73,9 +73,9 @@ export default function LearnPage() {
         <h2 id="courses-title" className="text-[1.2rem] font-medium tracking-tight">
           Courses
         </h2>
-        <ul className="mt-3 grid grid-cols-2 gap-3">
-          {PATHS.map((p, i) => (
-            <CourseTile key={p.slug} path={p} done={doneIn(p)} wide={i === 0} />
+        <ul className="mt-3 flex flex-col gap-3">
+          {PATHS.map((p) => (
+            <CourseTile key={p.slug} path={p} done={doneIn(p)} />
           ))}
         </ul>
       </section>
@@ -136,42 +136,38 @@ function Mala({ done }: { done: number }) {
   );
 }
 
-// One course as a single floating box; its lessons live on the course page.
-// The first course spans the full row so five boxes sit evenly.
-function CourseTile({ path, done, wide }: { path: LearningPath; done: number[]; wide: boolean }) {
+// One course as a full-width card (one per row is easier to read and tap than a grid);
+// its lessons live on the course page
+function CourseTile({ path, done }: { path: LearningPath; done: number[] }) {
   const Icon = ICONS[path.slug] ?? LearnIcon;
-  const finished = done.length >= path.totalLessons;
+  const count = Math.min(done.length, path.totalLessons);
+  const finished = count >= path.totalLessons;
   const status = finished
     ? "Finished"
-    : done.length > 0
-      ? `${done.length} / ${path.totalLessons}`
+    : count > 0
+      ? `${count} of ${path.totalLessons} done`
       : `${path.totalLessons} ${unit(path) === "Story" ? "stories" : `${unit(path).toLowerCase()}s`}`;
 
   return (
-    <li className={wide ? "col-span-2" : ""}>
-      <Link
-        href={`/learn/${path.slug}`}
-        className={`gold-tile flex h-full flex-col justify-between gap-6 rounded-3xl p-5 ${wide ? "min-h-[9.5rem]" : "min-h-[11rem]"}`}
-      >
-        <span className="flex items-start justify-between gap-3">
-          <span className="gold-chip flex size-10 items-center justify-center rounded-xl">
-            {finished ? <CheckIcon className="size-5" /> : <Icon className="size-5" />}
-          </span>
-          <span className={`font-mono text-[0.72rem] ${done.length > 0 && !finished ? "text-kesar-deep" : "text-kajal-soft"}`}>
-            {status}
-          </span>
+    <li>
+      <Link href={`/learn/${path.slug}`} className="gold-tile flex min-h-[7.5rem] items-start gap-4 rounded-3xl p-5">
+        <span className="gold-chip flex size-12 shrink-0 items-center justify-center rounded-xl">
+          {finished ? <CheckIcon className="size-6" /> : <Icon className="size-6" />}
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="block text-[1.1rem] font-medium leading-snug tracking-tight">{path.title}</span>
-          {wide && <span className="mt-1 block text-[0.85rem] text-kajal-soft">{path.description}</span>}
-          {done.length > 0 && (
-            <span className="mt-3 block h-[3px] overflow-hidden rounded-full bg-sandal-edge">
+          <span className="mt-1 block text-[0.9rem] leading-snug text-kajal-soft">{path.description}</span>
+          <span className="mt-3 flex items-center gap-3">
+            <span className="block h-[4px] flex-1 overflow-hidden rounded-full bg-sandal-edge">
               <span
                 className="block h-full rounded-full bg-kesar shadow-[0_0_8px_var(--glow)]"
-                style={{ width: `${Math.min(1, done.length / path.totalLessons) * 100}%` }}
+                style={{ width: `${(count / path.totalLessons) * 100}%` }}
               />
             </span>
-          )}
+            <span className={`shrink-0 font-mono text-[0.75rem] ${count > 0 && !finished ? "text-kesar-deep" : "text-kajal-soft"}`}>
+              {status}
+            </span>
+          </span>
         </span>
       </Link>
     </li>

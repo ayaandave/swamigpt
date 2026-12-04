@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useFocusTrap } from "@/lib/focus-trap";
 import { goAfterSignIn } from "@/lib/after-login";
 import { closePaywall, markSeen, onPaywall, openPaywall, paywallReason, type PaywallReason } from "@/lib/paywall";
 import { PLUS } from "@/lib/plans";
@@ -40,6 +41,8 @@ const dismiss = (method: "x" | "maybe_later" | "outside" | "escape") => {
 export function PlusPaywall() {
   const reason = useSyncExternalStore(onPaywall, paywallReason, () => null);
   const close = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, Boolean(reason));
 
   const { user } = useAuth();
   const { plus } = usePlus();
@@ -93,6 +96,7 @@ export function PlusPaywall() {
       onClick={(e) => e.target === e.currentTarget && dismiss("outside")}
     >
       <div
+        ref={box}
         role="dialog"
         aria-modal="true"
         aria-labelledby="plus-title"

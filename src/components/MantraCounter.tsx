@@ -1,5 +1,6 @@
 "use client";
 
+import { feel } from "@/lib/haptics";
 import { useEffect, useState } from "react";
 import { COUNTS } from "@/lib/mantras";
 import { markPractice } from "@/lib/practice";
@@ -18,7 +19,7 @@ export function MantraCounter({ title }: { title: string }) {
   useEffect(() => {
     if (!count) return;
     try {
-      navigator.vibrate?.(count === goal ? [40, 60, 40] : 12);
+      feel(count === goal ? "done" : "tick");
     } catch {}
     if (count === goal) markPractice(); // a full count is a day's practice
   }, [count, goal]);

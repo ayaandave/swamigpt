@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useFocusTrap } from "@/lib/focus-trap";
 import { MalaRing } from "./MalaRing";
 
 type Props = {
@@ -24,6 +25,8 @@ const PETALS = Array.from({ length: 22 }, (_, i) => ({
 export function MalaCelebration({ total, done, fresh, onNext, onClose }: Props) {
   const complete = done.length >= total;
   const primary = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, true);
 
   useEffect(() => {
     primary.current?.focus();
@@ -34,6 +37,7 @@ export function MalaCelebration({ total, done, fresh, onNext, onClose }: Props) 
 
   return (
     <div
+      ref={box}
       role="dialog"
       aria-modal="true"
       aria-labelledby="bead-title"

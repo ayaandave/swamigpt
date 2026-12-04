@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { setNowPlaying } from "@/lib/now-playing";
 import { SOUNDS, type Meditation } from "@/lib/meditations";
 import { startAmbient } from "@/lib/ambient";
 import { logSession } from "@/lib/meditation-log";
@@ -9,7 +11,7 @@ import { speak, speechProgress, stopSpeaking } from "@/lib/speak";
 import { playChime } from "@/lib/sounds";
 import { useSettings, type VoiceId } from "@/lib/settings";
 import { VOICES } from "@/lib/voices";
-import { BackIcon, PauseIcon, PlayIcon } from "./icons";
+import { BackIcon, CloseIcon, DownIcon, PauseIcon, PlayIcon } from "./icons";
 
 // Where a line tells you to breathe in or out, so the label and ring change as the voice says it
 type Breath = "in" | "out";
@@ -30,7 +32,9 @@ function fmt(s: number) {
   return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 }
 
-export function MeditationPlayer({ meditation }: { meditation: Meditation }) {
+// collapsed: you've gone to another page while it plays, so it shows as the mini-player
+export function MeditationPlayer({ meditation, collapsed = false }: { meditation: Meditation; collapsed?: boolean }) {
+  const router = useRouter();
   const { meditationVoice, speed, update } = useSettings();
   const total = meditation.minutes * 60;
   const [running, setRunning] = useState(false);
@@ -186,6 +190,22 @@ export function MeditationPlayer({ meditation }: { meditation: Meditation }) {
     setRunning(true);
   };
 
+  // A session that has started (playing or paused partway) keeps going when you leave its page.
+  // One not started yet, or finished, simply closes.
+  const inSession = elapsed > 0 && !done;
+  useEffect(() => {
+    // On its page and not started, it replaces whatever was playing
+    setNowPlaying(inSession || running ? meditation.slug : null);
+  }, [inSession, running, meditation.slug]);
+
+  const end = () => {
+    hush();
+    setRunning(false);
+    elapsedRef.current = 0;
+    setElapsed(0); // no longer partway through, so it closes rather than waiting as "Paused"
+    setNowPlaying(null);
+  };
+
   // Lock screen and Control Center: the meditation's name with play and pause, in the iPhone app
   // and in browsers that support it
   const toggleRef = useRef(toggle);
@@ -247,17 +267,77 @@ export function MeditationPlayer({ meditation }: { meditation: Meditation }) {
       on ? "bg-night-soft text-kajal" : "text-kajal-soft hover:text-kajal"
     }`;
 
+  if (collapsed) {
+    return (
+      <div
+        role="region"
+        aria-label="Now playing"
+        className="mini-player fixed inset-x-3 bottom-[calc(5.1rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[calc(48rem-1.5rem)] items-center gap-2 rounded-2xl border border-sandal-edge bg-sandal-deep/95 p-1.5 pl-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,.8)] backdrop-blur-xl md:bottom-4"
+      >
+        <Link href={`/meditate/${meditation.slug}`} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-1">
+          <span aria-hidden="true" className={`orb orb-still orb-glow size-9 shrink-0 ${running ? "mini-orb-breathe" : ""}`} />
+          <span className="min-w-0">
+            <span className="block truncate text-[0.95rem] font-medium leading-tight">{meditation.title}</span>
+            <span className="block font-mono text-[0.75rem] tabular-nums text-kajal-soft">
+              {running ? "Playing" : "Paused"} · {fmt(Math.min(elapsed, total))} / {fmt(total)}
+            </span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={running ? "Pause" : "Continue"}
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-kajal text-sandal hover:opacity-90"
+        >
+          {running ? <PauseIcon className="size-6" /> : <PlayIcon className="size-6" />}
+        </button>
+        <button
+          type="button"
+          onClick={end}
+          aria-label="End meditation"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full text-kajal-soft hover:text-kajal"
+        >
+          <CloseIcon className="size-6" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto bg-sandal pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-kajal">
       <div className="relative mx-auto flex w-full max-w-3xl items-center justify-between px-4 pt-4 sm:px-6">
-        <Link
-          href="/meditate"
-          className="flex min-h-11 items-center gap-1 rounded-full border border-sandal-edge pl-2 pr-4 text-[0.9rem] font-medium hover:border-kajal-soft"
-        >
-          <BackIcon className="size-5" />
-          End
-        </Link>
-        <span className="font-mono text-[0.75rem] text-kajal-soft">{meditation.minutes} min</span>
+        {inSession || running ? (
+          // Leaves the page but keeps the meditation playing, as the small bar above the tabs
+          <Link
+            href="/meditate"
+            className="flex min-h-12 items-center gap-1 rounded-full border border-sandal-edge pl-2 pr-4 text-[0.9rem] font-medium hover:border-kajal-soft"
+          >
+            <DownIcon className="size-5" />
+            Keep playing
+          </Link>
+        ) : (
+          <Link
+            href="/meditate"
+            className="flex min-h-12 items-center gap-1 rounded-full border border-sandal-edge pl-2 pr-4 text-[0.9rem] font-medium hover:border-kajal-soft"
+          >
+            <BackIcon className="size-5" />
+            Back
+          </Link>
+        )}
+        {inSession || running ? (
+          <button
+            type="button"
+            onClick={() => {
+              end();
+              router.push("/meditate");
+            }}
+            className="flex min-h-12 items-center rounded-full border border-sandal-edge px-5 text-[0.9rem] font-medium hover:border-kajal-soft"
+          >
+            End
+          </button>
+        ) : (
+          <span className="font-mono text-[0.75rem] text-kajal-soft">{meditation.minutes} min</span>
+        )}
       </div>
 
       <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">

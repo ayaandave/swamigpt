@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useFocusTrap } from "@/lib/focus-trap";
 import { aiConsentAsked, answerAiConsent, onAiConsentAsk } from "@/lib/ai-consent";
 import { track } from "@/lib/events";
 import { useSettings, type AgeGroup } from "@/lib/settings";
@@ -20,6 +21,8 @@ export function AiConsent() {
   const [age, setAge] = useState<AgeGroup | null>(null);
   const chosen = ageGroup ?? age;
   const agree = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, open);
 
   useEffect(() => {
     if (!open) return;
@@ -40,6 +43,7 @@ export function AiConsent() {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-kajal/40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center">
       <div
+        ref={box}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-consent-title"

@@ -1,5 +1,6 @@
 "use client";
 
+import { feel } from "@/lib/haptics";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LENGTHS, MOODS, PATTERNS, SCIENCE, saveCheckin, useCheckins, type Pattern } from "@/lib/breathing";
@@ -72,7 +73,12 @@ export function BreathingPlayer() {
     setStep("result");
   };
 
-  const { phase, left } = phaseAt(pattern, elapsed);
+  const { phase, left, index: phaseIndex } = phaseAt(pattern, elapsed);
+  // A soft tap each time the breath turns (in, hold, out), so it can be followed with eyes closed
+  useEffect(() => {
+    if (running && elapsed > 0.05) feel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the phase changes
+  }, [phaseIndex, running]);
   // The circle starts small, so the first breath in visibly grows it, and each phase moves it to its
   // own size over the time left in that phase (so after a pause it stays in step with the words)
   const moving = running && elapsed > 0.05;

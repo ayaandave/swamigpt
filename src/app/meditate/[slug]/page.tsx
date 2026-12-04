@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MEDITATIONS } from "@/lib/meditations";
 import { JsonLd, ORGANIZATION, SITE, breadcrumbs, pageMeta } from "@/lib/seo";
-import { MeditationPlayer } from "@/components/MeditationPlayer";
 
 export function generateStaticParams() {
   return MEDITATIONS.map((m) => ({ slug: m.slug }));
@@ -48,7 +47,7 @@ export default async function Page(props: PageProps<"/meditate/[slug]">) {
           ],
         }}
       />
-      <MeditationPlayer meditation={meditation} />
+      {/* The player itself is in the root layout (MeditationHost), so it keeps playing on other pages */}
     </>
   );
 }

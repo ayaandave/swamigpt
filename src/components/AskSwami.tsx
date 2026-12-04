@@ -30,6 +30,7 @@ type Turn = {
   question: string;
   depth: Depth;
   answer?: SwamiAnswer;
+  partial?: string[]; // the answer so far, while it's being written
 };
 
 // initialDraft: a question handed over from elsewhere (e.g. a verse page), typed in but not sent.
@@ -89,6 +90,7 @@ export function AskSwami({
       undefined,
       earlier.length === 0 ? about : undefined,
       controller.signal,
+      (partial) => setTurns((t) => t.map((turn) => (turn.id === id && !turn.answer ? { ...turn, partial } : turn))),
     );
     stopper.current = null;
     if (remaining !== undefined) setLeft(remaining);
@@ -156,8 +158,18 @@ export function AskSwami({
                 {turn.question}
               </h2>
               <Sources turn={turn} />
-              <div className="flex flex-col items-start gap-3">
-                {!turn.answer ? (
+              <div className="flex flex-col items-start gap-3" aria-busy={!turn.answer}>
+                {!turn.answer && turn.partial?.length ? (
+                  // The answer appears as it's written; the verse and buttons follow when it's done
+                  <div className="flex min-w-0 flex-1 flex-col gap-4">
+                    {turn.partial.map((p, j) => (
+                      <p key={j} className="max-w-[62ch] text-[1rem] leading-[1.7] text-kajal">
+                        {p}
+                        {j === turn.partial!.length - 1 && <span aria-hidden="true" className="writing-caret" />}
+                      </p>
+                    ))}
+                  </div>
+                ) : !turn.answer ? (
                   <div className="flex items-center gap-3">
                     <Om size={40} state="thinking" />
                     <p className="text-[0.95rem] text-kajal-soft">Reflecting on the scriptures…</p>
@@ -175,7 +187,7 @@ export function AskSwami({
               </div>
             </article>
           ))}
-          <div className="sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-20 md:bottom-0 -mx-4 bg-sandal/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="sticky bottom-[calc(4.6rem+var(--mini,0px)+env(safe-area-inset-bottom))] z-20 md:bottom-[var(--mini,0px)] -mx-4 bg-sandal/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
             <AskBox
               draft={draft}
               setDraft={setDraft}
@@ -375,6 +387,7 @@ type SpeechRec = {
   interimResults: boolean;
   onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
   onend: () => void;
+  onerror: (e: { error: string }) => void;
   start: () => void;
   stop: () => void;
 };
@@ -399,6 +412,7 @@ function AskBox({
   onStop?: () => void; // while an answer is coming: the send button becomes Stop
 }) {
   const [listening, setListening] = useState(false);
+  const [micProblem, setMicProblem] = useState<string | null>(null);
   const recRef = useRef<SpeechRec | null>(null);
   const isClient = useIsClient();
   const canListen = isClient && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
@@ -422,9 +436,23 @@ function AskBox({
       );
     };
     rec.onend = () => setListening(false);
+    // Said plainly, so the button never seems to do nothing
+    rec.onerror = (e) =>
+      setMicProblem(
+        e.error === "not-allowed" || e.error === "service-not-allowed"
+          ? "The microphone isn't allowed. You can type instead, or use the mic on your keyboard."
+          : e.error === "no-speech"
+            ? "I didn't hear anything. Tap the mic and try again."
+            : null,
+      );
     recRef.current = rec;
-    rec.start();
-    setListening(true);
+    setMicProblem(null);
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setMicProblem("The microphone couldn't start. You can type instead.");
+    }
   };
 
   return (
@@ -459,6 +487,11 @@ function AskBox({
         }`}
       />
       <div className="flex items-center justify-end gap-2">
+        {micProblem && (
+          <span className="mr-auto px-3 text-[0.85rem] text-kajal-soft" role="status">
+            {micProblem}
+          </span>
+        )}
         {draft.length > MAX_QUESTION - 200 && (
           <span className="mr-auto px-3 text-[0.85rem] text-kajal-soft" aria-live="polite">
             {MAX_QUESTION - draft.length} characters left

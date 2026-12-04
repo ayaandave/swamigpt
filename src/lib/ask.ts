@@ -41,6 +41,7 @@ async function fetchAnswer(
   lesson?: LessonContext, // when asked from inside a lesson
   about?: string, // the library passage they were reading, by id
   signal?: AbortSignal, // the Stop button
+  onPartial?: (paragraphs: string[]) => void, // shows the answer word by word as it's written
 ): Promise<SwamiAnswer> {
   try {
     // Signed-in people are counted by their account for the daily limit
@@ -55,6 +56,7 @@ async function fetchAnswer(
         ageGroup,
         lesson,
         about,
+        stream: Boolean(onPartial),
         history: history.slice(-3).map((t) => ({ question: t.question, answer: asText(t.answer).slice(0, 4000) })),
       }),
     });
@@ -117,11 +119,33 @@ async function fetchAnswer(
       }
     }
     if (!res.ok) return SORRY;
+    if (res.headers.get("content-type")?.includes("ndjson") && res.body) return await readStream(res.body, onPartial);
     // `left` (questions left today) is shown as a quiet count under the box, and never saved
     return (await res.json()) as SwamiAnswer;
   } catch (e) {
     if (signal?.aborted || (e instanceof DOMException && e.name === "AbortError")) return STOPPED;
     return SORRY;
+  }
+}
+
+// Reads the answer as it's written: lines of {"paragraphs":[…]}, then {"answer":…} or {"error":…}
+async function readStream(body: ReadableStream<Uint8Array>, onPartial?: (p: string[]) => void): Promise<SwamiAnswer> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const lines = buffer.split("\n");
+    buffer = done ? "" : (lines.pop() ?? "");
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const msg = JSON.parse(line) as { paragraphs?: string[]; answer?: SwamiAnswer; error?: string };
+      if (msg.answer) return msg.answer;
+      if (msg.error) return SORRY;
+      if (msg.paragraphs) onPartial?.(msg.paragraphs);
+    }
+    if (done) return SORRY; // ended without an answer (the connection dropped)
   }
 }
 
