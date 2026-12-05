@@ -64,7 +64,8 @@ export async function GET(request: Request) {
   // New audio costs credits: count it against today's limits (the app falls back to the browser's voice)
   // Signed-in listeners send a voice ticket (k), so the limit is their plan's, counted by account
   const userId = readTicket(params.get("k"));
-  if (!(await takeSpeech(request, text.length, userId))) return new Response("limit", { status: 429 });
+  // Saved audio (lessons, verses, meditations) never counts against a person's own listening
+  if (!(await takeSpeech(request, text.length, userId, Boolean(file)))) return new Response("limit", { status: 429 });
 
   let upstream: Response | undefined;
   for (const model of MODELS) {

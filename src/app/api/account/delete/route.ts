@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   // Everything is checked: if any step fails, nothing is reported as deleted and the person can try again
   const usage = await Promise.all([
     admin.from("question_usage").delete().eq("who", `user:${id}`),
-    admin.from("speech_usage").delete().eq("who", `user:${id}`),
+    admin.from("speech_usage").delete().in("who", [`user:${id}`, `user:${id}:saved`]),
   ]);
   const usageError = usage.find((r) => r.error)?.error;
   if (usageError) {
