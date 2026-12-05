@@ -19,6 +19,33 @@ export type Usage = {
 export type Kind = "questions" | "voice";
 
 let usage: Usage | null = null;
+
+// Only while developing on this Mac: ?demo=close (80% used) or ?demo=out (listening used up, and
+// Listen fails) shows the ring, warnings and run-out card without spending anything
+export function demoMode(): "close" | "out" | null {
+  if (process.env.NODE_ENV === "production" || typeof window === "undefined") return null;
+  const d = new URLSearchParams(window.location.search).get("demo");
+  return d === "close" || d === "out" ? d : null;
+}
+function demoUsage(): Usage | null {
+  const d = demoMode();
+  if (!d) return null;
+  const day = new Date(Date.now() + 5 * 3_600_000).toISOString();
+  const later = new Date(Date.now() + 17 * 86_400_000).toISOString();
+  return d === "out"
+    ? {
+        plan: "free",
+        questions: { used: 1, limit: 5, share: 0.2, resetsAt: day },
+        voiceDay: { used: 0, limit: 2000, share: 0, resetsAt: day },
+        voiceMonth: { used: 5799, limit: 6000, share: 1, resetsAt: later },
+      }
+    : {
+        plan: "free",
+        questions: { used: 4, limit: 5, share: 0.8, resetsAt: day },
+        voiceDay: { used: 1200, limit: 2000, share: 0.6, resetsAt: day },
+        voiceMonth: { used: 4900, limit: 6000, share: 0.82, resetsAt: later },
+      };
+}
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -30,6 +57,13 @@ export function refreshUsage(): Promise<void> {
     return loading;
   }
   loading = (async () => {
+    const demo = demoUsage();
+    if (demo) {
+      usage = demo;
+      emit();
+      warnIfClose(demo);
+      return;
+    }
     const token = await accessToken();
     const res = await fetch("/api/usage", { headers: token ? { authorization: `Bearer ${token}` } : {} }).catch(
       () => null,

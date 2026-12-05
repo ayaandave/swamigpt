@@ -2,7 +2,7 @@
 
 import { getVoice } from "./voices";
 import type { VoiceId } from "./settings";
-import { markVoiceOut, refreshUsage } from "./usage";
+import { demoMode, markVoiceOut, refreshUsage } from "./usage";
 
 /*
   Reads text aloud. With ElevenLabs set up (NEXT_PUBLIC_ELEVENLABS=1 plus the server keys),
@@ -74,6 +74,15 @@ export function speak(text: string, voiceId: VoiceId, speed: number, handlers: H
   owner = handlers;
   if (!ELEVENLABS) {
     browserSpeak(text, voiceId, speed, handlers);
+    return;
+  }
+  if (demoMode() === "out") {
+    // Demo on this Mac: act as if listening has run out, without asking ElevenLabs
+    setTimeout(() => {
+      handlers.onEnd?.();
+      markVoiceOut();
+      window.dispatchEvent(new Event(VOICE_OUT));
+    }, 400);
     return;
   }
 
