@@ -5,6 +5,7 @@ import { speak, stopSpeaking } from "@/lib/speak";
 import { useSettings } from "@/lib/settings";
 import { getVoice } from "@/lib/voices";
 import { SpeakerIcon, StopIcon } from "./icons";
+import { UsageRing } from "./UsageRing";
 
 type Props = {
   text: string;
@@ -37,7 +38,9 @@ export function ListenButton({ text, onSpeakingChange, onDark = false, save = fa
     set(true);
   };
 
+  // The usage ring sits beside the button once half of listening is used
   return (
+    <span className="inline-flex items-center gap-1">
     <button
       type="button"
       onClick={toggle}
@@ -53,5 +56,7 @@ export function ListenButton({ text, onSpeakingChange, onDark = false, save = fa
       {playing ? <StopIcon /> : <SpeakerIcon />}
       {playing ? "Stop" : `Listen with ${getVoice(voice).name}`}
     </button>
+    <UsageRing kind="voice" />
+    </span>
   );
 }

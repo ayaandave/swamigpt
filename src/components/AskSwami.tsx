@@ -18,6 +18,8 @@ import { markPractice } from "@/lib/practice";
 import { track } from "@/lib/events";
 import { whoSays } from "@/lib/scripture/who";
 import { ListenButton } from "./ListenButton";
+import { UsageRing } from "./UsageRing";
+import { refreshUsage } from "@/lib/usage";
 import { ShareButton } from "./ShareButton";
 import { ReportAnswer } from "./ReportAnswer";
 import { AnswerFeedback } from "./AnswerFeedback";
@@ -95,6 +97,7 @@ export function AskSwami({
     );
     stopper.current = null;
     if (remaining !== undefined) setLeft(remaining);
+    void refreshUsage(); // the usage ring moves on
     setTurns((t) => t.map((turn) => (turn.id === id ? { ...turn, answer } : turn)));
     if (!answer.notice) {
       markPractice(); // a real conversation counts toward the day's practice
@@ -499,6 +502,7 @@ function AskBox({
             {MAX_QUESTION - draft.length} characters left
           </span>
         )}
+        <UsageRing kind="questions" />
         {canListen && (
           <button
             type="button"

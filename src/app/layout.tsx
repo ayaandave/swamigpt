@@ -9,6 +9,7 @@ import { WelcomeTour } from "@/components/WelcomeTour";
 import { WelcomeSlides } from "@/components/WelcomeSlides";
 import { AiConsent } from "@/components/AiConsent";
 import { PlusPaywall } from "@/components/PlusPaywall";
+import { UsageNotices } from "@/components/UsageRing";
 import { BrandIntro } from "@/components/BrandIntro";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { AccountSync } from "@/components/AccountSync";
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WelcomeSlides />
         <AiConsent />
         <PlusPaywall />
+        <UsageNotices />
         <BrandIntro />
         <AccountSync />
         <NativeBridge />

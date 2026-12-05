@@ -47,6 +47,12 @@ export function openPaywall(reason: PaywallReason) {
   emit();
 }
 
+// Opens it now, whatever the reason: for a tap on a "Get Plus" button
+export function showPaywall(reason: PaywallReason) {
+  open = reason;
+  emit();
+}
+
 export function closePaywall() {
   open = null;
   emit();

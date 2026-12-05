@@ -137,18 +137,74 @@ export async function takeSpeech(request: Request, chars: number, userId: string
   return data === true;
 }
 
-// Whether a free account has used up its read-aloud for now, so the app can offer Plus when the
-// voice falls back to the phone's own. Mirrors the free limits in the database's use_voice
-// (2,000 characters a day, 6,000 over 30 days), with room for one more piece of audio.
-const FREE_VOICE = { day: 2000, month: 6000, piece: 350 };
-export async function voiceUsedUp(uid: string): Promise<boolean> {
-  if (!url || !secret) return false;
+// ---- Usage, for the usage ring ----
+// The same limits the database's take_question and use_voice apply, read without counting anything.
+// Voice is counted in characters; one piece of audio is up to VOICE_PIECE, so with less than that
+// left, listening is treated as used up.
+const VOICE_PIECE = 350;
+const LIMITS = {
+  guest: { questions: 3, voiceDay: 2000, voiceMonth: 6000 },
+  free: { questions: 5, voiceDay: 2000, voiceMonth: 6000 },
+  plus: { questions: 20, voiceDay: 8000, voiceMonth: 50000 },
+};
+
+// One limit: share used from 0 to 1 (1 = used up) and when more comes back (ISO time)
+export type Meter = { used: number; limit: number; share: number; resetsAt: string };
+export type Usage = {
+  plan: "guest" | "free" | "plus";
+  questions: Meter;
+  voiceDay: Meter;
+  voiceMonth: Meter | null; // null while none of the month is used
+};
+
+const DAY_MS = 86_400_000;
+const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+export async function usageFor(request: Request): Promise<Usage | null> {
+  if (!url || !secret) return null;
+  const { who: asker, uid: askerUid } = await whoIsAsking(request);
   const sb = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-  const since = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
-  const { data, error } = await sb.from("speech_usage").select("day, chars").eq("who", `user:${uid}`).gte("day", since);
-  if (error || !data) return false;
-  const today = new Date().toISOString().slice(0, 10);
-  const month = data.reduce((sum, r) => sum + (r.chars as number), 0);
-  const day = data.filter((r) => r.day === today).reduce((sum, r) => sum + (r.chars as number), 0);
-  return day + FREE_VOICE.piece > FREE_VOICE.day || month + FREE_VOICE.piece > FREE_VOICE.month;
+  let plus = false;
+  if (askerUid) {
+    const { data } = await sb.rpc("is_plus", { uid: askerUid });
+    plus = data === true;
+  }
+  const plan = plus ? "plus" : askerUid ? "free" : "guest";
+  const limits = LIMITS[plan];
+
+  const now = Date.now();
+  const today = isoDay(now);
+  const since = isoDay(now - 29 * DAY_MS);
+  const tomorrow = new Date(`${isoDay(now + DAY_MS)}T00:00:00Z`).toISOString();
+
+  const [q, v] = await Promise.all([
+    sb.from("question_usage").select("count").eq("who", asker).eq("day", today).maybeSingle(),
+    // Voice is counted the same way: by account when signed in (the voice ticket), otherwise by address
+    sb.from("speech_usage").select("day, chars").eq("who", asker).gte("day", since).order("day"),
+  ]);
+  if (q.error || v.error) {
+    console.error("usage read failed", q.error?.message ?? v.error?.message);
+    return null;
+  }
+
+  const meter = (used: number, limit: number, resetsAt: string, piece = 0): Meter => ({
+    used,
+    limit,
+    share: used + piece > limit ? 1 : Math.min(1, used / limit),
+    resetsAt,
+  });
+  const rows = (v.data ?? []) as { day: string; chars: number }[];
+  const dayChars = rows.filter((r) => r.day === today).reduce((s, r) => s + r.chars, 0);
+  const monthChars = rows.reduce((s, r) => s + r.chars, 0);
+  // The month is a rolling 30 days: each day's listening comes back 30 days later, so the next
+  // listening returns when the oldest day still counted drops off
+  const oldest = rows.find((r) => r.chars > 0)?.day;
+  const monthBack = oldest ? new Date(new Date(`${oldest}T00:00:00Z`).getTime() + 30 * DAY_MS).toISOString() : tomorrow;
+
+  return {
+    plan,
+    questions: meter((q.data?.count as number | undefined) ?? 0, limits.questions, tomorrow),
+    voiceDay: meter(dayChars, limits.voiceDay, tomorrow, VOICE_PIECE),
+    voiceMonth: monthChars ? meter(monthChars, limits.voiceMonth, monthBack, VOICE_PIECE) : null,
+  };
 }

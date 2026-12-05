@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AvatarBadge, AvatarPicker } from "@/components/AvatarPicker";
 import { forgetAccountOnThisDevice } from "@/lib/account-sync";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { UsageBars } from "@/components/UsageRing";
 import { Journey } from "@/components/Journey";
 import { Om } from "@/components/Om";
 import { PLUS, plusSold, usePlus } from "@/lib/plus";
@@ -56,6 +57,13 @@ export default function AccountPage() {
       </div>
 
       <Journey />
+
+      <section className="mt-8 rounded-2xl bg-sandal-deep px-7 py-6" aria-labelledby="usage-heading">
+        <h2 id="usage-heading" className="mb-5 font-display text-[1.3rem]">
+          Your usage
+        </h2>
+        <UsageBars />
+      </section>
 
       <div className="mt-8 flex flex-col gap-3">
         {plusSold() && (

@@ -7,8 +7,7 @@ import { goAfterSignIn } from "@/lib/after-login";
 import { closePaywall, markSeen, onPaywall, openPaywall, paywallReason, type PaywallReason } from "@/lib/paywall";
 import { PLUS } from "@/lib/plans";
 import { plusSold, usePlus } from "@/lib/plus";
-import { VOICE_FALLBACK } from "@/lib/speak";
-import { accessToken, useAuth } from "@/lib/supabase";
+import { useAuth } from "@/lib/supabase";
 import { OmMark } from "./OmMark";
 import { track } from "@/lib/events";
 import { PlusPlans } from "./PlusPlans";
@@ -16,13 +15,13 @@ import { PlusPlans } from "./PlusPlans";
 // Short, outcome-first headlines; the line under each says exactly what Plus changes right now
 const TITLES: Record<PaywallReason, string> = {
   questions: "Keep asking today",
-  voice: "Keep hearing Swamiji",
+  voice: "Keep listening",
   tap: "Wisdom for whatever you're facing",
 };
 
 const LINES: Record<PaywallReason, string> = {
   questions: `You've used today's ${PLUS.questions.free} questions. Plus gives you up to ${PLUS.questions.plus} a day.`,
-  voice: "You've used your answers read aloud for now, so the phone's own voice is reading. Plus gives you many more.",
+  voice: "Listening has run out for now. Plus gives you much more listening every month.",
   tap: "More questions each day, and Swamiji reads your answers aloud.",
 };
 
@@ -45,7 +44,6 @@ export function PlusPaywall() {
   useFocusTrap(box, Boolean(reason));
 
   const { user } = useAuth();
-  const { plus } = usePlus();
 
   useEffect(markSeen, []);
 
@@ -57,22 +55,6 @@ export function PlusPaywall() {
     // before they've chosen the new password
     if (userId && !window.location.pathname.startsWith("/login")) goAfterSignIn(router.push);
   }, [userId, router]);
-
-  // Swamiji's voice fell back to the phone's own: if a free account has used up its read-aloud, offer Plus
-  useEffect(() => {
-    if (!user || plus !== false || !plusSold()) return;
-    let asked = false;
-    const onFallback = async () => {
-      if (asked) return;
-      asked = true;
-      const token = await accessToken();
-      const res = await fetch("/api/plus/voice", { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
-      const { usedUp } = ((await res?.json().catch(() => null)) ?? {}) as { usedUp?: boolean };
-      if (usedUp) openPaywall("voice");
-    };
-    window.addEventListener(VOICE_FALLBACK, onFallback);
-    return () => window.removeEventListener(VOICE_FALLBACK, onFallback);
-  }, [user, plus]);
 
   useEffect(() => {
     if (!reason) return;

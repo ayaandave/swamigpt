@@ -2,11 +2,14 @@
 
 import { getVoice } from "./voices";
 import type { VoiceId } from "./settings";
+import { markVoiceOut, refreshUsage } from "./usage";
 
 /*
   Reads text aloud. With ElevenLabs set up (NEXT_PUBLIC_ELEVENLABS=1 plus the server keys),
-  the voice comes from /api/speak as streamed audio. Otherwise, or if that fails, the
-  browser's built-in speech is used, so Listen always works.
+  the voice comes from /api/speak as streamed audio. If that fails (most often because listening
+  has run out), it stops and VOICE_OUT is fired, so the app can say so and offer Plus: the phone's
+  robotic built-in voice is never used instead. Only while developing without ElevenLabs does the
+  browser's own speech read.
 */
 
 const MALE = /daniel|alex|fred|rishi|aaron|arthur|google uk english male|male/i;
@@ -41,24 +44,11 @@ export const setVoiceTicket = (ticket: string | null) => {
   voiceTicket = ticket;
 };
 
-// Fired when Swamiji's voice falls back to the phone's own
-export const VOICE_FALLBACK = "swami:voice-fallback";
+// Fired when listening stops because the voice couldn't play (most often: listening has run out)
+export const VOICE_OUT = "swami:voice-out";
 
 // How far the browser's own voice has read, for speechProgress
 let browserRead: { at: number; of: number } | null = null;
-// Set when ElevenLabs fails (out of credits, at a read-aloud limit, down), so the next reads go
-// straight to the browser's voice for a couple of minutes instead of failing one by one
-let elevenDownUntil = 0;
-const ELEVEN_RETRY_MS = 2 * 60 * 1000;
-
-// Phones only let speech start from a tap. If ElevenLabs fails after the tap, the browser's voice
-// would be blocked, so it is woken up now, silently, while the tap still counts.
-function unlockBrowserSpeech() {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(" ");
-  u.volume = 0;
-  window.speechSynthesis.speak(u);
-}
 
 // Splits text into pieces of whole sentences. ElevenLabs charges for every character it's
 // sent, so asking for one piece at a time means stopping early only costs what was heard.
@@ -82,12 +72,11 @@ export function chunks(text: string): string[] {
 export function speak(text: string, voiceId: VoiceId, speed: number, handlers: Handlers = {}, save = false) {
   stopSpeaking();
   owner = handlers;
-  if (!ELEVENLABS || Date.now() < elevenDownUntil) {
+  if (!ELEVENLABS) {
     browserSpeak(text, voiceId, speed, handlers);
     return;
   }
 
-  unlockBrowserSpeech();
   const id = ++session;
   const parts = chunks(text);
   // One sentence either side of each piece, so the voice keeps the same flow and mood across pieces
@@ -105,6 +94,14 @@ export function speak(text: string, voiceId: VoiceId, speed: number, handlers: H
   };
   let started = false;
 
+  // The voice couldn't play: stop, and let the app say listening has run out
+  const out = () => {
+    stopSpeaking(false);
+    handlers.onEnd?.();
+    markVoiceOut();
+    window.dispatchEvent(new Event(VOICE_OUT));
+  };
+
   const play = (i: number, audio: HTMLAudioElement) => {
     if (id !== session) return;
     playing = audio;
@@ -120,6 +117,7 @@ export function speak(text: string, voiceId: VoiceId, speed: number, handlers: H
       if (i + 1 >= parts.length) {
         playing = null;
         handlers.onEnd?.();
+        void refreshUsage(); // the usage ring moves on
         return;
       }
       const next = loading ?? audioFor(i + 1);
@@ -127,22 +125,11 @@ export function speak(text: string, voiceId: VoiceId, speed: number, handlers: H
       play(i + 1, next);
     };
     audio.onerror = () => {
-      if (id !== session) return;
-      // ElevenLabs unavailable: read the rest with the browser's voice instead
-      elevenDownUntil = Date.now() + ELEVEN_RETRY_MS;
-      // Maybe the read-aloud limit: PlusPaywall checks, and offers Plus if so
-      window.dispatchEvent(new Event(VOICE_FALLBACK));
-      stopSpeaking(false);
-      owner = handlers;
-      browserSpeak(parts.slice(i).join(" "), voiceId, speed, started ? { onEnd: handlers.onEnd } : handlers);
+      if (id === session) out();
     };
-    // A refused play (a phone blocking audio that didn't start from a tap) falls back to the
-    // phone's own voice instead of leaving the button stuck on "Stop"
+    // A refused play also ends, instead of leaving the button stuck on "Stop"
     audio.play().catch(() => {
-      if (id !== session || started) return;
-      stopSpeaking(false);
-      owner = handlers;
-      browserSpeak(parts.slice(i).join(" "), voiceId, speed, handlers);
+      if (id === session && !started) out();
     });
   };
 
@@ -193,6 +180,7 @@ export function stopSpeaking(notify = true) {
   if (notify) was?.onStop?.();
   session++; // any events still on their way from the old audio are ignored
   browserRead = null;
+  if (playing && ELEVENLABS) void refreshUsage(); // stopped part way: what was heard still counted
   for (const audio of [playing, loading]) {
     if (!audio) continue;
     audio.pause();
