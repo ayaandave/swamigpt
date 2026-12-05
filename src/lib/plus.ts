@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { refreshUsage } from "./usage";
 import { Capacitor } from "@capacitor/core";
 import { supabase, useAuth } from "./supabase";
 import { PLUS } from "./plans";
@@ -21,6 +22,7 @@ const rechecks = new Set<(v: number) => void>();
 const recheckAll = () => {
   version++;
   rechecks.forEach((f) => f(version));
+  void refreshUsage(); // Plus's bigger limits show in the usage ring straight away
 };
 
 // Whether the signed-in person has Plus, read from their own row (null while checking).
