@@ -61,24 +61,49 @@ function Ring({ share, tone, size = 22 }: { share: number; tone: Tone; size?: nu
   );
 }
 
-const LABEL: Record<Kind, string> = { questions: "questions", voice: "listening" };
 
-// The small ring by the Ask box (questions) or a Listen button (listening). Hidden until half is used.
-export function UsageRing({ kind }: { kind: Kind }) {
+const pctText = (share: number) => (share >= 1 ? "Used up" : `${Math.round(share * 100)}% used`);
+const TEXT: Record<Tone, string> = { calm: "text-kajal-soft", close: "text-kesar-deep", out: "text-kumkum" };
+
+// The small ring by the Ask box (questions) or a Listen button (listening), with "60% used" beside
+// it so it's clear what it means. Hidden until half is used. label=false where there's no room.
+export function UsageRing({ kind, label = true }: { kind: Kind; label?: boolean }) {
   const usage = useUsage();
   if (!usage) return null;
   const meter = meterFor(usage, kind);
   if (meter.share < 0.5) return null;
   const tone = toneOf(meter.share);
-  const pct = Math.round(meter.share * 100);
   return (
     <button
       type="button"
       onClick={openUsage}
-      aria-label={tone === "out" ? `No ${LABEL[kind]} left. See usage` : `${pct}% of ${LABEL[kind]} used. See usage`}
-      className="arrive -mx-1 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-sandal-edge/60"
+      aria-label={`${kind === "questions" ? "Questions" : "Listening"}: ${pctText(meter.share)}. See your usage`}
+      className={`arrive flex min-h-11 shrink-0 items-center gap-1.5 rounded-full hover:bg-sandal-edge/60 ${
+        label ? "px-2" : "-mx-1 size-10 justify-center"
+      }`}
     >
       <Ring share={meter.share} tone={tone} />
+      {label && <span className={`whitespace-nowrap text-[0.85rem] font-semibold ${TEXT[tone]}`}>{pctText(meter.share)}</span>}
+    </button>
+  );
+}
+
+// Always in the top bar, on every page: a ring for whichever limit is closest, and "Usage" on
+// wide screens. Tap for the Usage sheet. Sizes in px like the rest of the header.
+export function HeaderUsage() {
+  const usage = useUsage();
+  const share = usage ? Math.max(usage.questions.share, meterFor(usage, "voice").share) : 0;
+  const tone = toneOf(share);
+  return (
+    <button
+      type="button"
+      data-tour="usage"
+      onClick={openUsage}
+      aria-label={`Your usage: ${pctText(share)}`}
+      className="flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-sandal-edge text-[14px] font-semibold hover:border-kajal lg:px-4"
+    >
+      <Ring share={share} tone={tone} size={24} />
+      <span className="hidden lg:inline">Usage</span>
     </button>
   );
 }

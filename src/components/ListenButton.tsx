@@ -40,12 +40,12 @@ export function ListenButton({ text, onSpeakingChange, onDark = false, save = fa
 
   // The usage ring sits beside the button once half of listening is used
   return (
-    <span className="inline-flex items-center gap-1">
+    <span className="inline-flex flex-wrap items-center gap-1">
     <button
       type="button"
       onClick={toggle}
       aria-pressed={playing}
-      className={`inline-flex min-h-12 items-center gap-2.5 rounded-full px-5 text-[1rem] font-semibold transition-colors ${
+      className={`inline-flex min-h-12 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-5 text-[1rem] font-semibold transition-colors ${
         playing
           ? "bg-kajal text-sandal"
           : onDark

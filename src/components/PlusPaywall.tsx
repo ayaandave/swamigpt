@@ -135,7 +135,7 @@ export function HeaderPlusButton() {
     <button
       type="button"
       onClick={() => openPaywall("tap")}
-      className="flex h-[44px] items-center justify-center gap-1 rounded-full bg-kesar px-[14px] text-[14px] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
+      className="flex h-[44px] items-center justify-center gap-1 rounded-full bg-kesar px-[14px] text-[14px] max-[359px]:px-[10px] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
     >
       <span aria-hidden="true">✦</span> Plus
     </button>

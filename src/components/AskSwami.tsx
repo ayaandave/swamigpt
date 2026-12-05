@@ -502,7 +502,7 @@ function AskBox({
             {MAX_QUESTION - draft.length} characters left
           </span>
         )}
-        <UsageRing kind="questions" />
+        <UsageRing kind="questions" label={false} />
         {canListen && (
           <button
             type="button"

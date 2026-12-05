@@ -117,8 +117,9 @@ export const toneOf = (share: number): Tone => (share >= 1 ? "out" : share >= 0.
 export function whenBack(iso: string): string {
   const ms = new Date(iso).getTime() - Date.now();
   if (ms <= 60_000) return "in a minute";
-  const hours = Math.floor(ms / 3_600_000);
-  const minutes = Math.round((ms % 3_600_000) / 60_000);
+  const total = Math.round(ms / 60_000);
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
   if (hours < 1) return `in ${minutes} min`;
   if (hours < 24) return minutes ? `in ${hours} hr ${minutes} min` : `in ${hours} hr`;
   return `on ${new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
