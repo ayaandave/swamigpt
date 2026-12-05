@@ -467,7 +467,7 @@ function PlusSlide() {
             <span className="font-semibold">Yearly</span>
             <span className="text-right">
               {!native && <span className="block font-bold">{PLUS_PRICES.yearly} a year</span>}
-              <span className="block text-[0.9rem] font-semibold text-kesar-deep">First {PLUS_PRICES.trialDays} days free</span>
+              <span className="block text-[0.9rem] font-semibold text-kesar-deep">Save 33%</span>
             </span>
           </div>
           <div className={`${row} m-px border-2 border-sandal-edge`}>
@@ -479,7 +479,7 @@ function PlusSlide() {
             onClick={tryPlus}
             className="mt-1 flex min-h-14 w-full items-center justify-center rounded-2xl bg-kesar px-6 text-[1.1rem] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
           >
-            Try Plus free for {PLUS_PRICES.trialDays} days
+            Get Plus
           </button>
           <p className="text-center text-[0.85rem] leading-[1.5] text-kajal-soft">
             First you&apos;ll make a free account, so Plus works on every device. You choose your plan after that

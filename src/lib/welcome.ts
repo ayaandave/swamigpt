@@ -29,4 +29,5 @@ export const WELCOME_FOCUS = [
 
 // Shown on the welcome Plus screen to people who haven't made an account yet (the real plans, from
 // the store, load once they have). Keep in step with the RevenueCat / App Store products.
-export const PLUS_PRICES = { yearly: "$79.99", monthly: "$9.99", trialDays: 7 };
+// No free trial: the free plan is the way to try SwamiGPT. Yearly is 33% less than 12 months.
+export const PLUS_PRICES = { yearly: "$79.99", monthly: "$9.99" };
