@@ -16,6 +16,9 @@ type Events = {
   tour_started: { auto: boolean };
   tour_step_viewed: { step: string };
   tour_finished: { how: "completed" | "skipped"; step: string };
+  welcome_slide_viewed: { slide: string };
+  welcome_focus_picked: { focus: string };
+  welcome_finished: { how: "completed" | "skipped" | "plus"; slide: string };
   breathing_completed: { pattern: string; minutes: number; lift: number };
 };
 

@@ -28,6 +28,12 @@ const BY_FOCUS: Record<Focus, string[]> = {
     "What does the Gita say about duty?",
     "How do I pray when I don't know what to say?",
   ],
+  calm: [
+    "How do I quiet my mind when it won't stop?",
+    "How do I start meditating?",
+    "How do I stay calm when someone upsets me?",
+    "What does Om mean?",
+  ],
   curious: [
     "What is karma, really?",
     "Who is Krishna?",
@@ -66,6 +72,7 @@ export function todaysMeditation(
 ): string {
   if (hour >= 20 || hour < 4) return "before-sleep";
   if (minutes === 10) return focus === "relationships" ? "kindness-to-all" : "so-hum";
+  if (focus === "calm") return "first-breath";
   if (minutes === 5) return focus === "relationships" ? "kindness-to-all" : "first-breath";
   return "three-minute-reset";
 }

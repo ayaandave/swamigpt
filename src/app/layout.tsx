@@ -6,6 +6,7 @@ import { APP_STORE_ID, HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import { BottomNav, Header } from "@/components/Chrome";
 import { MeditationHost } from "@/components/MeditationHost";
 import { WelcomeTour } from "@/components/WelcomeTour";
+import { WelcomeSlides } from "@/components/WelcomeSlides";
 import { AiConsent } from "@/components/AiConsent";
 import { PlusPaywall } from "@/components/PlusPaywall";
 import { BrandIntro } from "@/components/BrandIntro";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BottomNav />
         <MeditationHost />
         <WelcomeTour />
+        <WelcomeSlides />
         <AiConsent />
         <PlusPaywall />
         <BrandIntro />

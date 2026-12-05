@@ -8,7 +8,7 @@ export type VoiceId = "swamiji" | "amma" | "sakshi";
 export type Depth = "simpler" | "deeper";
 export type AgeGroup = "under13" | "13plus";
 // Asked once on the welcome screens; they shape the suggested questions and today's meditation
-export type Focus = "stress" | "school" | "relationships" | "faith" | "curious";
+export type Focus = "stress" | "school" | "relationships" | "faith" | "calm" | "curious";
 export type Familiarity = "none" | "little" | "grew-up";
 
 export type Settings = {
@@ -29,6 +29,7 @@ export type Settings = {
   memory: boolean; // "Swami remembers you": notes from answers are saved and used later (signed in only)
   memoryNoticeSeen: boolean; // has seen the one-time "Swami will remember…" line under an answer
   tourDone: boolean; // finished or skipped the welcome tour (lib/tour.ts), so it doesn't start again
+  welcomeDone: boolean; // seen or skipped the welcome slideshow (lib/welcome.ts), so it never shows again
 };
 
 const KEY = "swamigpt.settings";
@@ -49,6 +50,7 @@ const store = createLocalStore<Settings>(KEY, {
   dailyMinutes: null,
   appleHealth: false,
   tourDone: false,
+  welcomeDone: false,
   memory: true,
   memoryNoticeSeen: false,
 });
