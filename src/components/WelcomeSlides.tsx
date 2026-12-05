@@ -293,37 +293,41 @@ function AskSlide({ active }: { active: boolean }) {
 }
 
 const BEADS = 18;
+const BREATH_MS = 5000;
 
 function PracticeSlide({ active }: { active: boolean }) {
-  const [inhale, setInhale] = useState(true);
+  // The same 5-in, 5-out breath and the same glowing orb as Meditate → Calm breathing
+  // (BreathingPlayer: .orb.orb-glow and .orb-halo, small at 0.72, full size breathing in)
+  const [inhale, setInhale] = useState(false);
   const [bead, setBead] = useState(0);
   useEffect(() => {
     if (!active || reduced()) return;
-    const breath = setInterval(() => setInhale((v) => !v), 4000);
+    const first = setTimeout(() => setInhale(true), 50);
+    const breath = setInterval(() => setInhale((v) => !v), BREATH_MS);
     const mala = setInterval(() => setBead((b) => b + 1), 900);
     return () => {
+      clearTimeout(first);
       clearInterval(breath);
       clearInterval(mala);
     };
   }, [active]);
 
+  const size = inhale ? 1 : 0.72;
+  const ms = `${BREATH_MS}ms`;
   return (
     <>
       <Screen>
         <div className="flex flex-1 flex-col items-center justify-center">
-          <div className="relative flex size-36 items-center justify-center">
-            <span
-              className="absolute inset-0 rounded-full bg-kesar/25 transition-transform duration-[4000ms] ease-in-out"
-              style={{ transform: `scale(${inhale ? 1 : 0.55})` }}
+          <p className="text-[0.95rem] font-medium tracking-tight">{inhale ? "Breathe in" : "Breathe out"}</p>
+          <div className="relative mt-4 flex size-28 items-center justify-center">
+            <div
+              className="orb-halo"
+              style={{ transform: `scale(${0.9 + (size - 0.72) * 0.7})`, opacity: 0.6 + (size - 0.72) * 1.4, transitionDuration: ms }}
             />
-            <span
-              className="absolute inset-6 rounded-full bg-kesar/40 transition-transform duration-[4000ms] ease-in-out"
-              style={{ transform: `scale(${inhale ? 1 : 0.6})` }}
-            />
-            <span className="relative text-[0.9rem] font-semibold">{inhale ? "Breathe in" : "Breathe out"}</span>
+            <div className="orb orb-still orb-glow size-full" style={{ transform: `scale(${size})`, transitionDuration: ms }} />
           </div>
         </div>
-        <div className="mt-3 rounded-xl bg-sandal px-3 py-2">
+        <div className="relative mt-3 rounded-xl bg-sandal px-3 py-2">
           <div className="flex items-center justify-between text-[0.75rem]">
             <span className="font-semibold">Om Namah Shivaya</span>
             <span className="font-mono text-kesar-deep">{(bead % 108) + 1} / 108</span>
