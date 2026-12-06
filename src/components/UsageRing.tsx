@@ -236,7 +236,7 @@ const setOut = (v: boolean) => {
 // A card above the tab bar, for warnings and for listening that has run out
 function Card({ title, line, children, onClose }: { title: string; line: string; children?: React.ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md md:bottom-6">
+    <div className="fixed inset-x-3 bottom-[calc(var(--tab-bar-height)+var(--mini)+0.75rem)] z-40 mx-auto max-w-md md:bottom-[calc(var(--mini)+1.5rem)]">
       <div role="status" className="arrive rounded-2xl border border-sandal-edge bg-sandal-deep p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">

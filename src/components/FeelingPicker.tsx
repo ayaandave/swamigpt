@@ -56,7 +56,7 @@ export function FeelingPicker() {
           <PlayIcon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-mono text-[0.7rem] text-kesar-deep">
+          <span className="block font-mono text-[0.75rem] text-kesar-deep">
             {picked === null ? "Quick start" : "Try this"} · {m.minutes} min
           </span>
           <span className="block text-[1rem] font-medium leading-snug">{m.title}</span>

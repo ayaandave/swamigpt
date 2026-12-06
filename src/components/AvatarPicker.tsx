@@ -38,7 +38,7 @@ export function AvatarPicker() {
               aria-label={a.name}
               aria-pressed={on}
               onClick={() => update({ avatar: on ? null : a.id })}
-              className="group flex flex-col items-center gap-1.5 rounded-xl"
+              className="group flex min-h-11 min-w-11 flex-col items-center gap-1.5 rounded-xl"
             >
               <span
                 className={`relative block w-full rounded-full transition-[box-shadow,transform] duration-200 group-hover:scale-105 ${
@@ -52,7 +52,7 @@ export function AvatarPicker() {
                   </span>
                 )}
               </span>
-              <span className={`text-center text-[0.7rem] leading-tight ${on ? "text-kesar-deep" : "text-kajal-soft"}`}>
+              <span className={`text-center text-[0.75rem] leading-tight ${on ? "text-kesar-deep" : "text-kajal-soft"}`}>
                 {a.name}
               </span>
             </button>

@@ -272,13 +272,13 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
       <div
         role="region"
         aria-label="Now playing"
-        className="mini-player fixed inset-x-3 bottom-[calc(5.1rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[calc(48rem-1.5rem)] items-center gap-2 rounded-2xl border border-sandal-edge bg-sandal-deep/95 p-1.5 pl-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,.8)] backdrop-blur-xl md:bottom-4"
+        className="mini-player fixed inset-x-3 bottom-[calc(var(--tab-bar-height)+0.5rem)] z-30 mx-auto flex max-w-[calc(48rem-1.5rem)] items-center gap-[8px] rounded-2xl border border-sandal-edge bg-sandal-deep/95 p-[6px] pl-[8px] shadow-[0_12px_40px_-16px_rgba(0,0,0,.8)] backdrop-blur-xl md:bottom-4"
       >
-        <Link href={`/meditate/${meditation.slug}`} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-1">
-          <span aria-hidden="true" className={`orb orb-still orb-glow size-9 shrink-0 ${running ? "mini-orb-breathe" : ""}`} />
+        <Link href={`/meditate/${meditation.slug}`} className="flex min-h-[clamp(44px,3rem,52px)] min-w-0 flex-1 items-center gap-[12px] rounded-xl px-[4px]">
+          <span aria-hidden="true" className={`orb orb-still orb-glow size-[clamp(32px,2.25rem,40px)] shrink-0 ${running ? "mini-orb-breathe" : ""}`} />
           <span className="min-w-0">
-            <span className="block truncate text-[0.95rem] font-medium leading-tight">{meditation.title}</span>
-            <span className="block font-mono text-[0.75rem] tabular-nums text-kajal-soft">
+            <span className="block truncate text-[clamp(15px,0.95rem,19px)] font-medium leading-tight">{meditation.title}</span>
+            <span className="block truncate font-mono text-[clamp(12px,0.75rem,14px)] tabular-nums text-kajal-soft">
               {running ? "Playing" : "Paused"} · {fmt(Math.min(elapsed, total))} / {fmt(total)}
             </span>
           </span>
@@ -287,17 +287,17 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
           type="button"
           onClick={toggle}
           aria-label={running ? "Pause" : "Continue"}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-kajal text-sandal hover:opacity-90"
+          className="flex size-[clamp(44px,3rem,52px)] shrink-0 items-center justify-center rounded-full bg-kajal text-sandal hover:opacity-90"
         >
-          {running ? <PauseIcon className="size-6" /> : <PlayIcon className="size-6" />}
+          {running ? <PauseIcon className="size-[clamp(22px,1.5rem,26px)]" /> : <PlayIcon className="size-[clamp(22px,1.5rem,26px)]" />}
         </button>
         <button
           type="button"
           onClick={end}
           aria-label="End meditation"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full text-kajal-soft hover:text-kajal"
+          className="flex size-[clamp(44px,3rem,52px)] shrink-0 items-center justify-center rounded-full text-kajal-soft hover:text-kajal"
         >
-          <CloseIcon className="size-6" />
+          <CloseIcon className="size-[clamp(22px,1.5rem,26px)]" />
         </button>
       </div>
     );

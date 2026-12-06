@@ -274,7 +274,7 @@ function AskSlide({ active }: { active: boolean }) {
           }`}
         >
           <p className="font-display text-[0.9rem] italic leading-snug">“{QUOTE}”</p>
-          <p className="mt-2 text-[0.7rem] font-semibold text-kesar-deep">✓ From the scripture library</p>
+          <p className="mt-2 text-[0.75rem] font-semibold text-kesar-deep">✓ From the scripture library</p>
         </div>
         <p
           className={`mt-3 w-fit rounded-full border border-sandal-edge px-3 py-1 text-[0.75rem] transition-opacity delay-500 duration-700 ${
@@ -371,7 +371,7 @@ function GrowSlide({ active }: { active: boolean }) {
       <Screen>
         <div className="flex flex-col gap-2.5">
           <div className={`${card} ${show(0).className}`} style={show(0).style}>
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-kesar-deep">Today&apos;s verse</p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.12em] text-kesar-deep">Today&apos;s verse</p>
             <p className="mt-1 font-display text-[0.85rem] italic leading-snug">“{QUOTE}”</p>
           </div>
           <div className={`${card} ${show(250).className}`} style={show(250).style}>
@@ -382,10 +382,10 @@ function GrowSlide({ active }: { active: boolean }) {
                 style={{ width: filled ? `${(3 / 18) * 100}%` : "0%" }}
               />
             </div>
-            <p className="mt-1 text-[0.7rem] text-kajal-soft">3 of 18 done</p>
+            <p className="mt-1 text-[0.75rem] text-kajal-soft">3 of 18 done</p>
           </div>
           <div className={`${card} ${show(500).className}`} style={show(500).style}>
-            <p className="text-[0.7rem] font-semibold text-kesar-deep">Swami remembers</p>
+            <p className="text-[0.75rem] font-semibold text-kesar-deep">Swami remembers</p>
             <p className="mt-0.5 text-[0.8rem] leading-snug">&ldquo;How did your chemistry exam go?&rdquo;</p>
           </div>
         </div>

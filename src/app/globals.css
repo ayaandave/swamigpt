@@ -20,7 +20,7 @@
   --sandal-deep: #17171a;
   --sandal-edge: #2a2a2e;
   --kajal: #f4f3ef;
-  --kajal-soft: #9a9994;
+  --kajal-soft: #b5b3ac; /* raised from #9a9994 so secondary text stays readable for older eyes */
   --kesar: #e3b341;
   --on-kesar: #000000;
   --kesar-deep: #f1d38a;
@@ -292,7 +292,7 @@ html[data-intro] .brand-intro {
 .brand-intro__tag {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--kajal-soft);
@@ -785,12 +785,46 @@ html[data-intro] main {
   }
 }
 
-/* The meditation mini-player above the tabs: the Ask box and page end make room for it */
-body:has(.mini-player) {
-  --mini: 4.6rem;
+/* ---- Phone chrome (MOBILE-DESIGN.md) ----
+   MobileChrome.tsx measures the real heights and overwrites these on <html>; the values here are
+   only first-paint guesses until it runs. --mini is the room the meditation mini-player needs. */
+:root {
+  --tab-bar-height: calc(4rem + env(safe-area-inset-bottom));
+  --mini-player-height: 0px;
+  --mini: 0px;
 }
-body:has(.mini-player) main {
-  padding-bottom: calc(10rem + var(--mini));
+@media (min-width: 768px) {
+  :root {
+    --tab-bar-height: 0px;
+  }
+}
+/* The page end leaves room for the tab bar, the mini-player and a docked Ask box */
+.page-main {
+  padding-bottom: calc(var(--tab-bar-height) + var(--mini) + 6rem);
+}
+@media (min-width: 768px) {
+  .page-main {
+    padding-bottom: calc(var(--mini) + 5rem);
+  }
+}
+/* Tab bar: grows a little with bigger text, never enough to swallow the screen */
+.tab-link {
+  min-height: clamp(56px, 4rem, 72px);
+  font-size: clamp(12px, 0.75rem, 15px);
+  line-height: 1.2;
+}
+.tab-icon {
+  width: clamp(24px, 1.5rem, 28px);
+  height: clamp(24px, 1.5rem, 28px);
+}
+/* The docked Ask box: same idea; 16px+ so iOS never zooms into it */
+.ask-dock textarea {
+  font-size: clamp(17px, 1.1rem, 24px);
+  min-height: clamp(48px, 3.5rem, 64px);
+}
+/* While typing, the keyboard takes the tab bar's place (MobileChrome sets data-keyboard) */
+html[data-keyboard="open"] .tab-bar {
+  display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mini-orb-breathe {

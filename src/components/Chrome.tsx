@@ -107,7 +107,8 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t md:hidden border-sandal-edge bg-sandal/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      data-tab-bar
+      className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t md:hidden border-sandal-edge bg-sandal/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <ul className={`mx-auto grid max-w-3xl ${({ 4: "grid-cols-4", 5: "grid-cols-5", 6: "grid-cols-6" } as Record<number, string>)[tabs.length] ?? "grid-cols-4"}`}>
         {tabs.map(({ href, label, short, Icon, also }) => {
@@ -118,12 +119,12 @@ export function BottomNav() {
                 href={href}
                 data-tour={label.toLowerCase()}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium ${
+                className={`tab-link relative flex flex-col items-center justify-center gap-1 font-medium ${
                   active ? "text-kesar-deep" : "text-kajal-soft hover:text-kajal"
                 }`}
               >
                 {active && <span aria-hidden="true" className="tab-mark" />}
-                <Icon className="size-6" />
+                <Icon className="tab-icon" />
                 {short ?? label}
               </Link>
             </li>

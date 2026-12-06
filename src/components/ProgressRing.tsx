@@ -23,7 +23,7 @@ export function ProgressRing({ done, total, size = 52 }: { done: number; total: 
         x="26"
         y="30"
         textAnchor="middle"
-        className={`font-mono text-[11px] font-medium ${part > 0 ? "fill-kajal" : "fill-kajal-soft"}`}
+        className={`font-mono text-[12px] font-medium ${part > 0 ? "fill-kajal" : "fill-kajal-soft"}`}
       >
         {done}/{total}
       </text>

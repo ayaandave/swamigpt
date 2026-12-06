@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { KeyboardResize } from "@capacitor/keyboard";
 
 // The iPhone app: a native shell around the live site, so every website update reaches the app
 // straight away. Native extras (daily verse notification, lock-screen audio, offline) are added
@@ -7,7 +8,7 @@ const config: CapacitorConfig = {
   appId: "com.swamigpt.app",
   appName: "SwamiGPT",
   webDir: "cap-shell",
-  backgroundColor: "#f2e3c6",
+  backgroundColor: "#0d0d0f",
   server: {
     // CAP_DEV_URL=http://localhost:3311 npx cap sync ios points a Simulator build at the local dev
     // server, to test app features before they're live. Real builds always use the live site.
@@ -21,11 +22,15 @@ const config: CapacitorConfig = {
     // worker save pages for offline use inside the app
     limitsNavigationsToAppBoundDomains: true,
     contentInset: "never",
-    backgroundColor: "#f2e3c6",
+    backgroundColor: "#0d0d0f",
   },
   plugins: {
-    SplashScreen: { launchShowDuration: 600, backgroundColor: "#f2e3c6", showSpinner: false },
-    LocalNotifications: { iconColor: "#d9741a" },
+    SplashScreen: { launchShowDuration: 600, backgroundColor: "#0d0d0f", showSpinner: false },
+    LocalNotifications: { iconColor: "#e3b341" },
+    // The page shrinks to sit above the keyboard; MobileChrome hides the tab bar meanwhile, so the
+    // Ask box rests right on the keyboard. Light icons on the clock and battery until the site says.
+    Keyboard: { resize: KeyboardResize.Native, resizeOnFullScreen: true },
+    StatusBar: { style: "DARK", overlaysWebView: true },
   },
 };
 

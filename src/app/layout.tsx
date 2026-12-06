@@ -14,6 +14,7 @@ import { BrandIntro } from "@/components/BrandIntro";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { AccountSync } from "@/components/AccountSync";
 import { NativeBridge } from "@/components/NativeBridge";
+import { MobileChrome } from "@/components/MobileChrome";
 import { PrivateAnalytics } from "@/components/PrivateAnalytics";
 import "./globals.css";
 
@@ -43,6 +44,7 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
   ],
   viewportFit: "cover", // lets the safe-area insets reach under the iPhone notch and home bar
+  interactiveWidget: "resizes-content", // browsers that support it shrink the page above the keyboard
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -60,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-sandal/90 backdrop-blur-md"
         />
         <Header />
-        <main className="mx-auto w-full max-w-3xl px-4 pb-40 sm:px-6 md:pb-20">{children}</main>
+        <main className="page-main mx-auto w-full max-w-3xl px-4 sm:px-6">{children}</main>
         <BottomNav />
         <MeditationHost />
         <WelcomeTour />
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BrandIntro />
         <AccountSync />
         <NativeBridge />
+        <MobileChrome />
         {/* Visit counts without cookies or questions; reads the address, so it waits for the page in a Suspense */}
         <Suspense>
           <PrivateAnalytics />

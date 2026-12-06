@@ -191,7 +191,7 @@ export function AskSwami({
               </div>
             </article>
           ))}
-          <div className="sticky bottom-[calc(4.6rem+var(--mini,0px)+env(safe-area-inset-bottom))] z-20 md:bottom-[var(--mini,0px)] -mx-4 bg-sandal/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="ask-dock sticky bottom-[calc(var(--tab-bar-height)+var(--mini))] z-20 -mx-4 bg-sandal/95 px-4 pt-2 pb-3 backdrop-blur sm:-mx-6 sm:px-6">
             <AskBox
               draft={draft}
               setDraft={setDraft}

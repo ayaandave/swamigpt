@@ -22,6 +22,9 @@ Stack: Next.js 16.4 (App Router, cacheComponents, `proxy` not middleware), React
 - `SWAMI_TEST_MODE=1` uses the cheaper model while testing; launch defaults favour quality.
 - ElevenLabs credits are limited: prefer saved audio (`c=1`), and never loop requests to `/api/speak`.
 
+## Mobile UI
+- Every UI change follows `MOBILE-DESIGN.md` (44pt taps, no text under 12px, measured tab-bar spacing, `vaul` sheets, `sonner` toasts, one standout per screen). Read it before editing any screen.
+
 ## Working here
 - Before deploying: `npx eslint .`, `npx tsc --noEmit -p .`, `npm test`, `npx next build` (or run `/ship`).
 - Test answer quality with `/answer-check` after changing the prompt or `/api/ask`.

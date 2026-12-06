@@ -66,7 +66,7 @@ export default function MeditatePage() {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[1rem] font-medium leading-snug tracking-tight">{m.title}</span>
-                    <span className="mt-1.5 inline-block rounded-full border border-sandal-edge px-2.5 py-0.5 text-[0.68rem] text-kajal-soft">
+                    <span className="mt-1.5 inline-block rounded-full border border-sandal-edge px-2.5 py-0.5 text-[0.75rem] text-kajal-soft">
                       {groupTitle(m.group)}
                     </span>
                   </span>
