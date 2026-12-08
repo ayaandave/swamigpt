@@ -1,5 +1,6 @@
 "use client";
 
+import { useOverlayTurn } from "@/lib/overlay-queue";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useFocusTrap } from "@/lib/focus-trap";
@@ -70,7 +71,9 @@ export function WelcomeTour() {
     return () => clearTimeout(t);
   }, [path]);
 
-  if (step === null) return null;
+  // Holds the one overlay turn while it runs, so no sheet opens over the spotlight
+  const shown = useOverlayTurn("tour", step !== null);
+  if (step === null || !shown) return null;
   return <Tour index={step} />;
 }
 

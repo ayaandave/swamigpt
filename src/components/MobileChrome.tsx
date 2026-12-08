@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
 
 // Mounted once in the layout. Keeps three things true on phones (see MOBILE-DESIGN.md):
-// 1. --tab-bar-height, --mini-player-height and --mini on <html> are the real measured sizes, so
+// 1. --tab-bar-height, --mini-player-height, --mini and --ask-dock-height on <html> are the real measured sizes, so
 //    everything docked above the tab bar sits exactly on it at any text size.
 // 2. <html data-keyboard="open"> while the on-screen keyboard is up; CSS hides the tab bar then,
 //    so the Ask box rests on the keyboard instead of being squeezed under a raised tab bar.
@@ -23,7 +23,8 @@ export function MobileChrome() {
     function measure() {
       const bar = document.querySelector("[data-tab-bar]");
       const mini = document.querySelector(".mini-player");
-      for (const el of [bar, mini]) {
+      const dock = document.querySelector(".ask-dock");
+      for (const el of [bar, mini, dock]) {
         if (el && !watched.has(el)) {
           watched.add(el);
           ro.observe(el);
@@ -34,6 +35,8 @@ export function MobileChrome() {
       const h = mini?.getBoundingClientRect().height ?? 0;
       setPx("--mini-player-height", h);
       setPx("--mini", h ? h + MINI_GAP : 0);
+      // The docked follow-up box on /ask, so toasts sit above it too
+      setPx("--ask-dock-height", dock?.getBoundingClientRect().height ?? 0);
     }
     measure();
     // The mini-player comes and goes, so watch for it being added or removed

@@ -1,5 +1,6 @@
 "use client";
 
+import { useOverlayTurn } from "@/lib/overlay-queue";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,7 @@ import { setNowPlaying } from "@/lib/now-playing";
 import { SOUNDS, type Meditation } from "@/lib/meditations";
 import { startAmbient } from "@/lib/ambient";
 import { logSession } from "@/lib/meditation-log";
-import { speak, speechProgress, stopSpeaking } from "@/lib/speak";
+import { speak, speechProgress, stopSpeaking, VOICE_OUT } from "@/lib/speak";
 import { playChime } from "@/lib/sounds";
 import { useSettings, type VoiceId } from "@/lib/settings";
 import { VOICES } from "@/lib/voices";
@@ -46,6 +47,18 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
   const elapsedRef = useRef(0);
   const timers = useRef<number[]>([]);
   const done = elapsed >= total;
+  // While it fills the screen, no new sheet opens over it; they wait until it shrinks to the
+  // mini-player. The result is ignored on purpose: the full-screen player IS the meditation page,
+  // not a popup, so it never hides; a sheet that was already open simply stays on top (z-50 > z-40).
+  // If the voice runs out mid-session it lets go at once, so "Listening has run out" can say why
+  // the voice stopped (the meditation itself keeps going).
+  const [voiceOut, setVoiceOut] = useState(false);
+  useEffect(() => {
+    const onOut = () => setVoiceOut(true);
+    window.addEventListener(VOICE_OUT, onOut);
+    return () => window.removeEventListener(VOICE_OUT, onOut);
+  }, []);
+  useOverlayTurn("player", !collapsed && !voiceOut);
 
   // The clock below runs for the whole session, so it reads the voice and speed from here:
   // a voice picked mid-session is used from the very next line

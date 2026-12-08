@@ -8,7 +8,8 @@ const config: CapacitorConfig = {
   appId: "com.swamigpt.app",
   appName: "SwamiGPT",
   webDir: "cap-shell",
-  backgroundColor: "#0d0d0f",
+  // No backgroundColor: iOS then uses its own white or black behind the page, matching the
+  // phone's Light or Dark mode like the launch screen (LaunchBackground colour), so no flash.
   server: {
     // CAP_DEV_URL=http://localhost:3311 npx cap sync ios points a Simulator build at the local dev
     // server, to test app features before they're live. Real builds always use the live site.
@@ -22,10 +23,9 @@ const config: CapacitorConfig = {
     // worker save pages for offline use inside the app
     limitsNavigationsToAppBoundDomains: true,
     contentInset: "never",
-    backgroundColor: "#0d0d0f",
   },
   plugins: {
-    SplashScreen: { launchShowDuration: 600, backgroundColor: "#0d0d0f", showSpinner: false },
+    SplashScreen: { launchShowDuration: 600, showSpinner: false },
     LocalNotifications: { iconColor: "#e3b341" },
     // The page shrinks to sit above the keyboard; MobileChrome hides the tab bar meanwhile, so the
     // Ask box rests right on the keyboard. Light icons on the clock and battery until the site says.

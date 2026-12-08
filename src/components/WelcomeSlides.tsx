@@ -1,5 +1,6 @@
 "use client";
 
+import { useOverlayTurn } from "@/lib/overlay-queue";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useFocusTrap } from "@/lib/focus-trap";
@@ -35,7 +36,9 @@ export function WelcomeSlides() {
     return () => clearTimeout(t);
   }, []);
 
-  if (!open) return null;
+  // Holds the one overlay turn while it shows, so nothing opens on top of it (lib/overlay-queue)
+  const shown = useOverlayTurn("welcome", open);
+  if (!shown) return null;
   return <Slides path={path} onClose={() => setOpen(false)} />;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFocusTrap } from "@/lib/focus-trap";
+import { useOverlayTurn } from "@/lib/overlay-queue";
+import { SheetTitle, SutraSheet } from "./SutraSheet";
 import { MalaRing } from "./MalaRing";
 
 type Props = {
@@ -21,53 +21,37 @@ const PETALS = Array.from({ length: 22 }, (_, i) => ({
   color: i % 3 === 0 ? "#ffb347" : i % 3 === 1 ? "#d9741a" : "#f2c14e",
 }));
 
-// Shown the moment a lesson is marked done: the new bead drops onto the mala.
+// Shown the moment a lesson is marked done: the new bead drops onto the mala. A sheet, so it
+// waits its turn (OverlayQueue) and swipes away like every other popup.
 export function MalaCelebration({ total, done, fresh, onNext, onClose }: Props) {
   const complete = done.length >= total;
-  const primary = useRef<HTMLButtonElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  useFocusTrap(box, true);
+  const shown = useOverlayTurn("mala", true);
 
-  useEffect(() => {
-    primary.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const petals =
+    complete &&
+    PETALS.map((p, i) => (
+      <span
+        key={i}
+        aria-hidden="true"
+        className="petal pointer-events-none absolute top-0 rounded-[60%_10%]"
+        style={
+          {
+            left: `${p.left}%`,
+            width: p.size,
+            height: p.size * 1.4,
+            background: p.color,
+            "--delay": `${0.9 + p.delay}s`,
+            "--t": `${p.duration}s`,
+          } as React.CSSProperties
+        }
+      />
+    ));
 
   return (
-    <div
-      ref={box}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="bead-title"
-      className="fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-kajal/40 px-4 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      {complete &&
-        PETALS.map((p, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className="petal pointer-events-none absolute top-0 rounded-[60%_10%]"
-            style={
-              {
-                left: `${p.left}%`,
-                width: p.size,
-                height: p.size * 1.4,
-                background: p.color,
-                "--delay": `${0.9 + p.delay}s`,
-                "--t": `${p.duration}s`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-
-      <div className="arrive relative flex w-full max-w-sm flex-col items-center rounded-2xl bg-sandal px-6 pt-6 pb-7 text-center shadow-2xl">
+    <SutraSheet open={shown} onClose={onClose} backdrop={petals}>
+      <div className="flex flex-col items-center text-center">
         <MalaRing total={total} done={done} fresh={fresh} celebrate={complete} size={250} />
-        <h2 id="bead-title" className="mt-1 font-display text-[1.5rem] leading-tight">
-          {complete ? "Your mala is complete" : "A new bead for your mala"}
-        </h2>
+        <SheetTitle className="sheet-title mt-1">{complete ? "Your mala is complete" : "A new bead for your mala"}</SheetTitle>
         <p className="mt-2 text-[1.05rem] text-kajal-soft">
           {complete
             ? `All ${total} lessons done. Well walked.`
@@ -76,24 +60,22 @@ export function MalaCelebration({ total, done, fresh, onNext, onClose }: Props) 
         <div className="mt-6 flex w-full flex-col gap-3">
           {onNext && !complete && (
             <button
-              ref={primary}
               type="button"
               onClick={onNext}
-              className="min-h-14 rounded-xl bg-kesar px-7 text-[1.05rem] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
+              className="sheet-action rounded-xl bg-kesar px-7 font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
             >
               Next lesson
             </button>
           )}
           <button
-            ref={onNext && !complete ? undefined : primary}
             type="button"
             onClick={onClose}
-            className="min-h-14 rounded-xl border border-kajal px-7 text-[1.05rem] font-semibold hover:bg-kajal hover:text-sandal"
+            className="sheet-action rounded-xl border border-kajal px-7 font-semibold hover:bg-kajal hover:text-sandal"
           >
             {complete ? "Close" : "Stay here"}
           </button>
         </div>
       </div>
-    </div>
+    </SutraSheet>
   );
 }

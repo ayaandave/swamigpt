@@ -80,7 +80,13 @@ const bigButton = "flex min-h-14 w-full items-center justify-center rounded-2xl 
 export const KIND_LINE =
   "We'd make SwamiGPT free if we could, but every answer, and every word Swamiji reads aloud, costs us a little.";
 
-export function PlusPlans({ inPopup = false }: { inPopup?: boolean }) {
+export function PlusPlans({
+  inPopup = false,
+  onCheckout,
+}: {
+  inPopup?: boolean;
+  onCheckout?: (open: boolean) => void; // the web checkout is showing (it mounts outside any popup)
+}) {
   const { ready, user } = useAuth();
   const isClient = useIsClient();
   const { plus, recheck } = usePlus();
@@ -175,9 +181,11 @@ export function PlusPlans({ inPopup = false }: { inPopup?: boolean }) {
       return;
     }
     // The payment itself: only a failure here means nothing was charged
+    onCheckout?.(true);
     try {
       await p.purchase({ rcPackage: pkg, customerEmail: user.email ?? undefined });
     } catch (e) {
+      onCheckout?.(false);
       const { ErrorCode, PurchasesError } = await import("@revenuecat/purchases-js");
       if (!(e instanceof PurchasesError && e.errorCode === ErrorCode.UserCancelledError)) {
         setProblem("That didn't go through, and you weren't charged. Please try again.");
@@ -185,6 +193,7 @@ export function PlusPlans({ inPopup = false }: { inPopup?: boolean }) {
       setBusy(false);
       return;
     }
+    onCheckout?.(false);
     await switchOn();
     setManageUrl((await p.getCustomerInfo().catch(() => null))?.managementURL ?? null);
     setBusy(false);

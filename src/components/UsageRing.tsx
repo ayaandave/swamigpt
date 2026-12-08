@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useFocusTrap } from "@/lib/focus-trap";
+import { useEffect, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import { useOverlayTurn } from "@/lib/overlay-queue";
+import { SheetTitle, SutraSheet } from "./SutraSheet";
 import { showPaywall } from "@/lib/paywall";
 import { plusSold } from "@/lib/plus";
 import { VOICE_OUT } from "@/lib/speak";
@@ -15,6 +17,7 @@ import {
   type Kind,
   type Meter,
   type Tone,
+  type Warning,
 } from "@/lib/usage";
 
 /*
@@ -162,7 +165,7 @@ function PlusButton({ plan, label }: { plan: string; label: string }) {
         setSheet(false);
         dismissWarning();
         setOut(false);
-        showPaywall("voice");
+        showPaywall("tap"); // the general Plus pitch: nothing has necessarily run out
       }}
       className="min-h-12 rounded-full bg-kesar px-5 font-semibold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
     >
@@ -182,50 +185,26 @@ function UsageSheet() {
     () => sheetOpen,
     () => false,
   );
-  const box = useRef<HTMLDivElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  useFocusTrap(box, open);
-  useEffect(() => {
-    if (!open) return;
-    close.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-  if (!open) return null;
+  const shown = useOverlayTurn("usage", open);
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-kajal/50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center"
-      onClick={(e) => e.target === e.currentTarget && setSheet(false)}
-    >
-      <div
-        ref={box}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="usage-title"
-        className="arrive relative w-full max-w-md rounded-3xl border border-sandal-edge bg-sandal-deep p-6 text-left shadow-xl"
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="usage-title" className="font-display text-[1.5rem]">
-            Your usage
-          </h2>
-          <button
-            ref={close}
-            type="button"
-            onClick={() => setSheet(false)}
-            aria-label="Close"
-            className="flex size-11 items-center justify-center rounded-full text-[1.3rem] text-kajal-soft hover:bg-sandal hover:text-kajal"
-          >
-            ✕
-          </button>
-        </div>
-        <UsageBars />
+    <SutraSheet open={shown} onClose={() => setSheet(false)}>
+      <div className="mb-5 flex items-center justify-between">
+        <SheetTitle className="sheet-title">Your usage</SheetTitle>
+        <button
+          type="button"
+          onClick={() => setSheet(false)}
+          aria-label="Close"
+          className="-mr-2 flex size-11 items-center justify-center rounded-full text-[1.3rem] text-kajal-soft hover:bg-sandal hover:text-kajal"
+        >
+          ✕
+        </button>
       </div>
-    </div>
+      <UsageBars />
+    </SutraSheet>
   );
 }
 
-// ---- "Listening has run out" ----
+// ---- "Listening has run out": a sheet, not a toast, so there's time to read it and choose ----
 let outShown = false;
 const outListeners = new Set<() => void>();
 const setOut = (v: boolean) => {
@@ -233,48 +212,8 @@ const setOut = (v: boolean) => {
   outListeners.forEach((l) => l());
 };
 
-// A card above the tab bar, for warnings and for listening that has run out
-function Card({ title, line, children, onClose }: { title: string; line: string; children?: React.ReactNode; onClose: () => void }) {
-  return (
-    <div className="fixed inset-x-3 bottom-[calc(var(--tab-bar-height)+var(--mini)+0.75rem)] z-40 mx-auto max-w-md md:bottom-[calc(var(--mini)+1.5rem)]">
-      <div role="status" className="arrive rounded-2xl border border-sandal-edge bg-sandal-deep p-4 shadow-xl">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">{title}</p>
-            <p className="mt-1 text-[0.95rem] text-kajal-soft">{line}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="-mr-1 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-kajal-soft hover:bg-sandal hover:text-kajal"
-          >
-            ✕
-          </button>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-const SeeUsage = ({ then }: { then: () => void }) => (
-  <button
-    type="button"
-    onClick={() => {
-      then();
-      openUsage();
-    }}
-    className="min-h-12 rounded-full border border-sandal-edge px-5 font-semibold hover:border-kajal"
-  >
-    See usage
-  </button>
-);
-
-// Mounted once in the layout
-export function UsageNotices() {
+function ListeningOutSheet() {
   const usage = useUsage();
-  const warning = useWarning();
   const out = useSyncExternalStore(
     (l) => {
       outListeners.add(l);
@@ -285,52 +224,116 @@ export function UsageNotices() {
     () => outShown,
     () => false,
   );
-
-  // A warning steps aside on its own after a while; the ring keeps showing how close it is
-  useEffect(() => {
-    if (!warning) return;
-    const t = window.setTimeout(dismissWarning, 12_000);
-    return () => clearTimeout(t);
-  }, [warning]);
-
+  const shown = useOverlayTurn("listening-out", out);
   useEffect(() => {
     const onOut = () => setOut(true);
     window.addEventListener(VOICE_OUT, onOut);
     return () => window.removeEventListener(VOICE_OUT, onOut);
   }, []);
 
-  if (out) {
-    const meter = usage ? meterFor(usage, "voice") : null;
-    const plus = usage?.plan === "plus";
-    const back = meter ? `More listening comes back ${whenBack(meter.resetsAt)}.` : "More listening comes back soon.";
-    return (
-      <>
-        <Card
-          title="Listening has run out for now"
-          line={plus ? back : `${back} Plus gives you much more listening every month.`}
-          onClose={() => setOut(false)}
+  const meter = usage ? meterFor(usage, "voice") : null;
+  const plus = usage?.plan === "plus";
+  const back = meter ? `More listening comes back ${whenBack(meter.resetsAt)}.` : "More listening comes back soon.";
+  const canBuy = usage && !plus && plusSold();
+  return (
+    <SutraSheet open={shown} onClose={() => setOut(false)}>
+      <SheetTitle className="sheet-title">Listening has run out for now</SheetTitle>
+      <p className="mt-2 text-[1rem] text-kajal-soft">
+        {plus ? back : `${back} Plus gives you much more listening every month.`} You can still read every answer.
+      </p>
+      <div className="mt-6 flex flex-col gap-3">
+        {canBuy && (
+          <button
+            type="button"
+            onClick={() => {
+              setOut(false);
+              showPaywall("voice");
+            }}
+            className="sheet-action rounded-2xl bg-kesar px-5 font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
+          >
+            Get Plus
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setOut(false)}
+          className="sheet-action rounded-2xl border border-sandal-edge px-5 font-semibold hover:border-kajal-soft"
         >
-          {usage && <PlusButton plan={usage.plan} label="Get Plus" />}
-          <SeeUsage then={() => setOut(false)} />
-        </Card>
-        <UsageSheet />
-      </>
-    );
-  }
+          {canBuy ? "Maybe later" : "OK"}
+        </button>
+      </div>
+    </SutraSheet>
+  );
+}
 
-  if (warning) {
-    const pct = Math.round(warning.share * 100);
-    const what = warning.kind === "questions" ? "today's questions" : warning.month ? "this month's listening" : "today's listening";
-    return (
-      <>
-        <Card title={`You've used ${pct}% of ${what}`} line={`It resets ${whenBack(warning.resetsAt)}.`} onClose={dismissWarning}>
-          {usage && <PlusButton plan={usage.plan} label="Get Plus" />}
-          <SeeUsage then={dismissWarning} />
-        </Card>
-        <UsageSheet />
-      </>
-    );
-  }
+// ---- 75% and 90% warnings: a quiet toast that steps aside on its own ----
+function WarningToast({ id, warning, plan }: { id: string | number; warning: Warning; plan: string | undefined }) {
+  const pct = Math.round(warning.share * 100);
+  const what = warning.kind === "questions" ? "today's questions" : warning.month ? "this month's listening" : "today's listening";
+  return (
+    <div role="status" className="flex w-full items-start gap-3 rounded-2xl border border-sandal-edge bg-sandal-deep p-4 text-kajal shadow-xl">
+      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-kesar shadow-[0_0_10px_var(--glow)]" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[clamp(15px,1rem,19px)] font-semibold">{`You've used ${pct}% of ${what}`}</p>
+        <p className="mt-0.5 text-[clamp(14px,0.95rem,18px)] text-kajal-soft">{`It resets ${whenBack(warning.resetsAt)}.`}</p>
+        <div className="mt-2 flex flex-wrap gap-x-4">
+          <button
+            type="button"
+            onClick={() => {
+              toast.dismiss(id);
+              openUsage();
+            }}
+            className="min-h-11 text-[clamp(14px,0.95rem,18px)] font-semibold text-kesar-deep underline-offset-4 hover:underline"
+          >
+            See usage
+          </button>
+          {plan && plan !== "plus" && plusSold() && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(id);
+                showPaywall("tap");
+              }}
+              className="min-h-11 text-[clamp(14px,0.95rem,18px)] font-semibold text-kesar-deep underline-offset-4 hover:underline"
+            >
+              Get Plus
+            </button>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => toast.dismiss(id)}
+        aria-label="Close"
+        className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-full text-kajal-soft hover:bg-sandal hover:text-kajal"
+      >
+        ✕
+      </button>
+    </div>
+  );
+}
 
-  return <UsageSheet />;
+const toasted = new Set<string>(); // once per visit, on top of lib/usage's once per limit period
+
+// Mounted once in the layout
+export function UsageNotices() {
+  const usage = useUsage();
+  const warning = useWarning();
+  const plan = usage?.plan;
+
+  useEffect(() => {
+    if (!warning) return;
+    const key = `${warning.kind}|${warning.month}|${warning.share >= 0.9 ? 90 : 75}`;
+    dismissWarning();
+    if (toasted.has(key)) return;
+    toasted.add(key);
+    toast.custom((id) => <WarningToast id={id} warning={warning} plan={plan} />, { duration: 10_000 });
+  }, [warning, plan]);
+
+  return (
+    <>
+      <UsageSheet />
+      <ListeningOutSheet />
+    </>
+  );
 }

@@ -46,6 +46,7 @@ Every UI change must follow these rules, on the website and in the iPhone app.
   - `--tab-bar-height`: the bottom tab bar, including the home-bar safe area. It is `0px` on laptops and while the keyboard is open.
   - `--mini-player-height`: the meditation mini-player, `0px` when it's not showing.
   - `--mini`: room to leave for the mini-player (its height plus a gap), `0px` when it's not showing.
+  - `--ask-dock-height`: the docked Ask box on `/ask`, `0px` elsewhere.
 - Anything that docks above the tab bar uses `bottom: calc(var(--tab-bar-height) + var(--mini) + gap)`.
 - Respect the safe areas (`env(safe-area-inset-*)`) on any full-screen or fixed element.
 
@@ -60,8 +61,27 @@ Every UI change must follow these rules, on the website and in the iPhone app.
 
 - `@capacitor/status-bar` follows the theme: light icons on Sutra Dark, dark icons on Sutra Light. `MobileChrome.tsx` handles this. Don't set the status bar style anywhere else.
 
+## Launch screen
+
+- It follows the phone's Light or Dark setting: the `LaunchBackground` color set (light `#fbfbfa`, dark `#0d0d0f`, the same as Sutra Light and Dark) and light and dark Om images in `Splash.imageset`.
+- `capacitor.config.ts` sets no `backgroundColor`, so the web view behind the page also follows the phone (iOS system background).
+- Native code can't read the app's own theme setting, so someone who picked Dark in the app with their phone in Light mode sees a light launch screen first.
+- Launch screen changes only reach people with a new App Store build.
+
 ## Components
 
-- **Bottom sheets and drawers:** `vaul`, opened through ONE queued sheet manager, so two sheets never open at once. Phase 2 moves the existing popups (AI consent, Plus paywall, usage sheet, etc.) onto it. Don't build new hand-made `fixed inset-0` popups.
-- **Non-blocking warnings and small notices:** `sonner` toasts, positioned above the tab bar. Phase 2 moves the usage warning cards onto it.
+- **One overlay at a time: `OverlayQueue`** (`src/lib/overlay-queue.ts`). Every popup, sheet, tour or full-screen player asks for a turn with `useOverlayTurn(id, wanted)` and shows only while it returns true.
+  - Whatever is on screen keeps its turn; nothing is pushed aside half-read. When it closes, the waiting overlay with the highest priority goes next, after a 500ms pause so the first sheet has slid away.
+  - Priority (lower goes first): AI consent 1, welcome slides and tour 2, full-screen meditation player 3, mala celebration 4, Plus paywall, usage sheet and "listening has run out" 5. Ties go to whoever asked first.
+  - A new overlay gets an id and priority in `OVERLAY_PRIORITY`. Never show an overlay without asking the queue.
+- **Bottom sheets: `<SutraSheet>`** (`src/components/SutraSheet.tsx`, built on `vaul`).
+  - It brings the swipe-down, tap-outside and Escape closing, the handle, focus trapping, safe-area padding, the dark backdrop and the Sutra look. Don't build hand-made `fixed inset-0` popups.
+  - Put the heading in `<SheetTitle className="sheet-title">` so screen readers announce it. Main buttons use the `sheet-action` class (tall, clamped).
+  - `dismissible={false}` for sheets that need an answer: no handle, no swipe, no tap-outside, no Escape; only its own buttons close it. Used by AI consent (Apple rule 5.1.2(i)). Use it for nothing else.
+  - Long content scrolls inside the sheet, which never grows taller than the screen. Check it at 2.5× text.
+  - Sheets that change their words while closing (the paywall) keep the last words until the slide-out ends.
+- **Toasts: `sonner`**, mounted once in `src/components/Toasts.tsx`.
+  - For short notices that need no answer, like the 75% and 90% usage warnings. Anything with a choice the person must make (like "Listening has run out") is a sheet, not a toast.
+  - Toasts sit above `--tab-bar-height + --mini + --ask-dock-height + 12px`, so they never cover the tab bar, the mini-player or the Ask box. At most 2 at once.
+  - Every button in a toast is at least 44px tall, and each toast has a Close button. Show the same warning at most once per visit.
 - **Animations:** plain CSS, and respect `prefers-reduced-motion`.

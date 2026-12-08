@@ -10,7 +10,7 @@ type Events = {
   chat_sent: { signedIn: boolean };
   first_answer_completed: Record<string, never>;
   paywall_viewed: { surface: string };
-  paywall_dismissed: { method: "x" | "maybe_later" | "outside" | "escape" };
+  paywall_dismissed: { method: "x" | "maybe_later" | "outside" | "escape" | "swipe" };
   verse_saved: Record<string, never>;
   answer_rated: { helpful: boolean };
   tour_started: { auto: boolean };

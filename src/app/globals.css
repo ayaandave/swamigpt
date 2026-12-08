@@ -792,6 +792,7 @@ html[data-intro] main {
   --tab-bar-height: calc(4rem + env(safe-area-inset-bottom));
   --mini-player-height: 0px;
   --mini: 0px;
+  --ask-dock-height: 0px;
 }
 @media (min-width: 768px) {
   :root {
@@ -839,4 +840,25 @@ html[data-keyboard="open"] .tab-bar {
   40% {
     transform: scale(1);
   }
+}
+
+/* ---- Sheets and toasts (SutraSheet.tsx, Toasts.tsx; MOBILE-DESIGN.md) ---- */
+.sutra-sheet [data-vaul-handle] {
+  margin: 10px auto 6px;
+  width: 40px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--sandal-edge);
+  opacity: 1;
+}
+/* Headings and main buttons grow a little with bigger text, never enough to crowd the sheet */
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.5rem, 30px);
+  line-height: 1.15;
+}
+.sheet-action {
+  min-height: clamp(48px, 3.5rem, 60px);
+  font-size: clamp(16px, 1.05rem, 20px);
 }

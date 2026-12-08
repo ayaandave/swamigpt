@@ -15,6 +15,7 @@ import { INTRO_SCRIPT } from "@/lib/intro";
 import { AccountSync } from "@/components/AccountSync";
 import { NativeBridge } from "@/components/NativeBridge";
 import { MobileChrome } from "@/components/MobileChrome";
+import { Toasts } from "@/components/Toasts";
 import { PrivateAnalytics } from "@/components/PrivateAnalytics";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AccountSync />
         <NativeBridge />
         <MobileChrome />
+        <Toasts />
         {/* Visit counts without cookies or questions; reads the address, so it waits for the page in a Suspense */}
         <Suspense>
           <PrivateAnalytics />
