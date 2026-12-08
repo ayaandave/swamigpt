@@ -12,9 +12,11 @@ type Props = {
   save?: boolean; // fixed text (lesson, verse): keep the audio so replays cost nothing
   onSpeakingChange?: (speaking: boolean) => void;
   onDark?: boolean;
+  label?: string; // shorter words for tight spots (the home card says just "Listen")
+  compact?: boolean; // padding that stops growing with big text, for narrow cards
 };
 
-export function ListenButton({ text, onSpeakingChange, onDark = false, save = false }: Props) {
+export function ListenButton({ text, onSpeakingChange, onDark = false, save = false, label, compact = false }: Props) {
   const { voice, speed } = useSettings();
   const [playing, setPlaying] = useState(false);
   const mine = useRef(false); // this button started what's playing now
@@ -45,7 +47,7 @@ export function ListenButton({ text, onSpeakingChange, onDark = false, save = fa
       type="button"
       onClick={toggle}
       aria-pressed={playing}
-      className={`inline-flex min-h-12 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-5 text-[1rem] font-semibold transition-colors ${
+      className={`inline-flex min-h-12 shrink-0 items-center whitespace-nowrap rounded-full text-[1rem] ${compact ? "gap-2 px-[clamp(16px,1.25rem,22px)]" : "gap-2.5 px-5"} font-semibold transition-colors ${
         playing
           ? "bg-kajal text-sandal"
           : onDark
@@ -54,7 +56,7 @@ export function ListenButton({ text, onSpeakingChange, onDark = false, save = fa
       }`}
     >
       {playing ? <StopIcon /> : <SpeakerIcon />}
-      {playing ? "Stop" : `Listen with ${getVoice(voice).name}`}
+      {playing ? "Stop" : (label ?? `Listen with ${getVoice(voice).name}`)}
     </button>
     <UsageRing kind="voice" />
     </span>

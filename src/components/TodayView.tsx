@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import type { Daily } from "@/lib/daily";
-import { dailyIndex } from "@/lib/daily-verses";
+import { dailyIndex, dailySpoken } from "@/lib/daily-verses";
 import { markPractice } from "@/lib/practice";
 import { useIsClient } from "@/lib/store";
 import { caption, whoSays } from "@/lib/scripture/who";
@@ -45,9 +45,7 @@ export function TodayView({ entries }: { entries: Daily[] }) {
         <SaveVerseButton verse={verse} />
         <ListenButton
           save
-          text={[`${whoSays(verse)}:`, verse.translation, verse.plain && `In plain words: ${verse.plain}`, daily.reflection, daily.question]
-            .filter(Boolean)
-            .join(" ")}
+          text={dailySpoken(daily, whoSays(verse))}
         />
         <Link href={`/ask?ask=${encodeURIComponent(question)}&about=${encodeURIComponent(verse.id)}`} className={pill}>
           Ask the Swami about this

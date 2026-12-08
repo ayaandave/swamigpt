@@ -3,21 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { setPendingQuestion } from "@/lib/pending-question";
-import { useSettings } from "@/lib/settings";
-import { useIsClient } from "@/lib/store";
-import { suggestedQuestions } from "@/lib/suggestions";
 import { SendIcon } from "../icons";
 
-// The home screen's question box: a gold-edged field that shows how many passages are ready to
-// search, and three questions suggested for them (from the welcome answers and the time of day).
-// Tapping a suggestion asks it straight away: one tap from the home screen to an answer.
-export function HomeAsk({ passages }: { passages?: number }) {
+// The home screen's question box: one slim field and a send button. The question opens on /ask,
+// where the suggested questions live.
+export function HomeAsk() {
   const router = useRouter();
   const [draft, setDraft] = useState("");
-  const { focus } = useSettings();
-  const isClient = useIsClient();
-  const examples = suggestedQuestions(isClient ? focus : null, isClient ? new Date().getHours() : 12);
-  const id = useId(); // the home page can show this box more than once
+  const id = useId();
   const go = (q: string) => {
     const question = q.trim();
     if (!question) return;
@@ -26,60 +19,35 @@ export function HomeAsk({ passages }: { passages?: number }) {
     else router.push(`/ask?ask=${encodeURIComponent(question.slice(0, 500))}`);
   };
 
+  // Clamped like the Ask dock: it grows a little with big text but never swallows the screen
   return (
-    <section aria-label="Ask a question">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          go(draft);
-        }}
-        className="gold-edge rounded-2xl"
+    <form
+      aria-label="Ask a question"
+      onSubmit={(e) => {
+        e.preventDefault();
+        go(draft);
+      }}
+      className="mt-5 flex items-center gap-2 rounded-full border border-sandal-edge bg-sandal-deep py-1 pr-1 pl-[clamp(16px,1.25rem,24px)] focus-within:border-kesar"
+    >
+      <label htmlFor={id} className="sr-only">
+        Your question
+      </label>
+      <input
+        id={id}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder="Ask the Swami anything"
+        maxLength={500}
+        enterKeyHint="send"
+        className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[clamp(16px,1rem,22px)] text-kajal placeholder:text-kajal-soft focus:outline-none"
+      />
+      <button
+        type="submit"
+        aria-label="Ask"
+        className="flex size-[clamp(44px,2.75rem,52px)] shrink-0 items-center justify-center rounded-full bg-kajal text-sandal hover:opacity-85"
       >
-        <div className="rounded-[15px] bg-sandal-deep px-4 pt-3 pb-2.5">
-          <label htmlFor={id} className="sr-only">
-            Your question
-          </label>
-          <input
-            id={id}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="What’s on your mind?"
-            maxLength={500}
-            className="min-h-11 w-full bg-transparent text-[1rem] text-kajal placeholder:text-kajal-soft focus:outline-none"
-          />
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-mono text-[0.75rem] text-kajal-soft">
-              {passages ? (
-                <>
-                  <span className="text-kesar-deep">{passages.toLocaleString("en-US")}</span> passages ready
-                </>
-              ) : (
-                "Real scripture only"
-              )}
-            </span>
-            <button
-              type="submit"
-              aria-label="Ask"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-kajal text-sandal hover:opacity-85"
-            >
-              <SendIcon className="size-5" />
-            </button>
-          </div>
-        </div>
-      </form>
-      <ul className="mt-3 flex flex-col gap-2">
-        {examples.map((q) => (
-          <li key={q}>
-            <button
-              type="button"
-              onClick={() => go(q)}
-              className="min-h-11 w-full rounded-xl border border-sandal-edge bg-sandal-deep px-3 py-2 text-left text-[0.875rem] leading-snug text-kajal hover:border-kesar/60"
-            >
-              {q}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+        <SendIcon className="size-[20px]" />
+      </button>
+    </form>
   );
 }

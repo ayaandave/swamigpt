@@ -212,3 +212,11 @@ export function dailyIndex(date = new Date()) {
   const local = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   return Math.floor(local / 86_400_000) % DAILY.length;
 }
+
+// What Listen reads for today's verse. The home card and /today use the same words, so the
+// saved audio is made once and both replay it for free.
+export function dailySpoken(d: { verse: { translation: string; plain?: string }; reflection: string; question: string }, who: string) {
+  return [`${who}:`, d.verse.translation, d.verse.plain && `In plain words: ${d.verse.plain}`, d.reflection, d.question]
+    .filter(Boolean)
+    .join(" ");
+}
