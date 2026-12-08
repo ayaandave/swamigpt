@@ -72,6 +72,28 @@ export const ORGANIZATION = {
   sameAs: SAME_AS,
 };
 
+// The iPhone app, for search engines and AI assistants: the official App Store page, so "SwamiGPT
+// app" and "Swami GPT App Store" lead to it (and not to other apps with similar names)
+export const MOBILE_APP = {
+  "@type": "MobileApplication",
+  "@id": `${SITE}/#ios-app`,
+  name: SITE_NAME,
+  alternateName: ALT_NAMES,
+  url: APP_STORE_URL,
+  installUrl: APP_STORE_URL,
+  downloadUrl: APP_STORE_URL,
+  sameAs: [APP_STORE_URL],
+  image: `${SITE}/pwa-icon/512.png`,
+  description:
+    "The official SwamiGPT iPhone app: a calm AI guide to Hindu philosophy, yoga and meditation, with answers drawn only from real scripture. Free on the App Store.",
+  applicationCategory: "EducationalApplication",
+  applicationSubCategory: "Lifestyle",
+  operatingSystem: "iOS",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@id": `${SITE}/#organization` },
+};
+
 // "Home › Learn › The Gita in 18 Days": shown by Google under the page title
 export function breadcrumbs(items: { name: string; path: string }[]) {
   return {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ALT_NAMES, APP_STORE_URL, HOME_DESCRIPTION, HOME_TITLE, JsonLd, ORGANIZATION, SITE, SITE_NAME, pageMeta } from "@/lib/seo";
+import { ALT_NAMES, HOME_DESCRIPTION, HOME_TITLE, JsonLd, MOBILE_APP, ORGANIZATION, SITE, SITE_NAME, pageMeta } from "@/lib/seo";
 import { Suspense } from "react";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeAsk } from "@/components/home/HomeAsk";
@@ -9,6 +9,7 @@ import { ContinueLesson } from "@/components/home/ContinueLesson";
 import { TodayCard } from "@/components/home/TodayCard";
 import { PracticeStreak } from "@/components/PracticeStreak";
 import { InstallApp } from "@/components/InstallApp";
+import { AppStoreLink } from "@/components/AppStoreLink";
 import { dailyEntries } from "@/lib/daily";
 import { OldAskLink } from "@/components/home/OldAskLink";
 import { AskIcon, LearnIcon, MeditateIcon, ReadIcon } from "@/components/icons";
@@ -56,19 +57,7 @@ const SITE_DATA = {
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       publisher: { "@id": `${SITE}/#organization` },
     },
-    {
-      "@type": "MobileApplication",
-      name: SITE_NAME,
-      alternateName: ALT_NAMES,
-      url: APP_STORE_URL,
-      installUrl: APP_STORE_URL,
-      description: HOME_DESCRIPTION,
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "iOS",
-      isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      publisher: { "@id": `${SITE}/#organization` },
-    },
+    MOBILE_APP,
   ],
 };
 
@@ -122,6 +111,7 @@ export default function Home() {
       </section>
 
       <nav aria-label="About SwamiGPT" className="mt-14 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-kajal-soft">
+        <AppStoreLink />
         <Link href="/sources" className="min-h-12 content-center underline-offset-4 hover:underline">
           Sources &amp; safety
         </Link>

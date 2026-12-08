@@ -3,6 +3,7 @@
 // correctly. Server only: it counts the library.
 import "server-only";
 import { PLUS } from "./plans";
+import { APP_STORE_URL } from "./seo";
 import { PASSAGES } from "./scripture/library";
 import { TEXTS } from "./scripture/texts";
 
@@ -13,11 +14,15 @@ const textList = `${texts.slice(0, -1).join(", ")} and the teachings of ${texts.
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What is SwamiGPT?",
-    a: "SwamiGPT is a free website that answers questions about life, Hindu philosophy, yoga and meditation using real Hindu scriptures. It also has short lessons, guided meditations, mantras and a verse for each day.",
+    a: "SwamiGPT is a free website and iPhone app that answers questions about life, Hindu philosophy, yoga and meditation using real Hindu scriptures. It also has short lessons, guided meditations, mantras and a verse for each day.",
   },
   {
     q: "Is SwamiGPT the same as the “SwamiGPT” custom GPTs on ChatGPT?",
-    a: "No. SwamiGPT (also written Swami GPT) is its own free website at swamigpt.com, built by a high school student in California. It is not a ChatGPT custom GPT and is not connected to OpenAI or to other chatbots with a similar name. Its answers come only from its own library of real scripture.",
+    a: "No. SwamiGPT (also written Swami GPT) is its own free website at swamigpt.com and iPhone app on the App Store, built by a high school student in California. It is not a ChatGPT custom GPT and is not connected to OpenAI or to other chatbots with a similar name. Its answers come only from its own library of real scripture.",
+  },
+  {
+    q: "Is there a SwamiGPT app?",
+    a: `Yes. SwamiGPT is a free iPhone app on the App Store: search “SwamiGPT” or open ${APP_STORE_URL}. It has the same lessons, meditations and answers as the website, plus a daily verse reminder. On Android or a computer, use swamigpt.com in any web browser.`,
   },
   {
     q: "Where do SwamiGPT's answers come from?",
