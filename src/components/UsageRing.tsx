@@ -81,8 +81,8 @@ export function UsageRing({ kind, label = true }: { kind: Kind; label?: boolean 
       type="button"
       onClick={openUsage}
       aria-label={`${kind === "questions" ? "Questions" : "Listening"}: ${pctText(meter.share)}. See your usage`}
-      className={`arrive flex min-h-11 shrink-0 items-center gap-1.5 rounded-full hover:bg-sandal-edge/60 ${
-        label ? "px-2" : "-mx-1 size-10 justify-center"
+      className={`arrive flex min-h-[clamp(44px,2.75rem,52px)] shrink-0 items-center gap-1.5 rounded-full hover:bg-sandal-edge/60 ${
+        label ? "px-2" : "-mx-1 size-[clamp(44px,2.75rem,52px)] justify-center"
       }`}
     >
       <Ring share={meter.share} tone={tone} />

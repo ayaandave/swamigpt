@@ -86,7 +86,7 @@ export function AnswerFeedback({ question, answer, depth }: { question: string; 
 
   return (
     <div className="flex flex-col gap-2" role="group" aria-label="Was this answer helpful?">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="text-[0.95rem] text-kajal-soft">Was this helpful?</span>
         {button(1, "Yes, helpful")}
         {button(-1, "Not helpful")}

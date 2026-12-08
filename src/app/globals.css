@@ -823,6 +823,12 @@ html[data-intro] main {
   font-size: clamp(17px, 1.1rem, 24px);
   min-height: clamp(48px, 3.5rem, 64px);
 }
+/* A long hint never wraps into a second, cut-off line */
+.ask-dock textarea::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* While typing, the keyboard takes the tab bar's place (MobileChrome sets data-keyboard) */
 html[data-keyboard="open"] .tab-bar {
   display: none;

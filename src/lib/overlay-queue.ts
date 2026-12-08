@@ -18,6 +18,7 @@ export const OVERLAY_PRIORITY = {
   paywall: 5,
   usage: 5,
   "listening-out": 5,
+  "answer-more": 5, // More under an answer on /ask (Copy, simpler/deeper, save verse)
 } as const;
 export type OverlayId = keyof typeof OVERLAY_PRIORITY;
 
