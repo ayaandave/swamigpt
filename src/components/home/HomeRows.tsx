@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import type { ReactNode } from "react";
 import { PATHS, lessonHref } from "@/lib/lessons";
 import { usePractice } from "@/lib/practice";
 import { useProgress } from "@/lib/progress";
@@ -10,39 +8,9 @@ import { useIsClient } from "@/lib/store";
 import { todaysMeditation } from "@/lib/suggestions";
 import { LampIcon, LearnIcon, PlayIcon } from "../icons";
 import { OmMark } from "../OmMark";
+import { HairlineRow as Row, rowIcon as icon } from "../HairlineRow";
 
 export type MeditationSummary = { slug: string; title: string; minutes: number };
-
-const icon = "flex size-[clamp(44px,2.75rem,52px)] shrink-0 items-center justify-center rounded-full border border-sandal-edge text-kesar-deep";
-
-function Row({ href, lead, kicker, title }: { href?: string; lead: ReactNode; kicker?: string; title: string }) {
-  const body = (
-    <>
-      {lead}
-      <span className="min-w-0 flex-1 break-words">
-        {kicker && <span className="block text-[0.8125rem] leading-snug text-kajal-soft">{kicker}</span>}
-        <span className="block font-display text-[1.1rem] leading-snug">{title}</span>
-      </span>
-      {href && (
-        <span aria-hidden="true" className="shrink-0 text-[1.4rem] leading-none text-kajal-soft">
-          ›
-        </span>
-      )}
-    </>
-  );
-  const cls = "flex min-h-16 items-center gap-[clamp(12px,1rem,18px)] py-3 text-kajal";
-  return (
-    <li className="border-b border-sandal-edge last:border-b-0">
-      {href ? (
-        <Link href={href} className={`${cls} hover:text-kesar-deep`}>
-          {body}
-        </Link>
-      ) : (
-        <div className={cls}>{body}</div>
-      )}
-    </li>
-  );
-}
 
 // Quiet hairline rows under today's verse: a meditation for now, the next lesson, the practice
 // streak (once there is one), and the way to the example answer and founder story.

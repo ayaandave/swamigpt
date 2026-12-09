@@ -19,6 +19,7 @@ export const OVERLAY_PRIORITY = {
   usage: 5,
   "listening-out": 5,
   "answer-more": 5, // More under an answer on /ask (Copy, simpler/deeper, save verse)
+  feeling: 5, // "How do you feel?" on /meditate
 } as const;
 export type OverlayId = keyof typeof OVERLAY_PRIORITY;
 

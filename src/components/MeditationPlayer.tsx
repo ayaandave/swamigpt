@@ -12,7 +12,8 @@ import { speak, speechProgress, stopSpeaking, VOICE_OUT } from "@/lib/speak";
 import { playChime } from "@/lib/sounds";
 import { useSettings, type VoiceId } from "@/lib/settings";
 import { VOICES } from "@/lib/voices";
-import { BackIcon, CloseIcon, DownIcon, PauseIcon, PlayIcon } from "./icons";
+import { BackIcon, CloseIcon, DownIcon, PauseIcon, PlayIcon, SpeakerIcon } from "./icons";
+import { SheetTitle, SutraSheet } from "./SutraSheet";
 
 // Where a line tells you to breathe in or out, so the label and ring change as the voice says it
 type Breath = "in" | "out";
@@ -58,7 +59,10 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
     window.addEventListener(VOICE_OUT, onOut);
     return () => window.removeEventListener(VOICE_OUT, onOut);
   }, []);
-  useOverlayTurn("player", !collapsed && !voiceOut);
+  const hasTurn = useOverlayTurn("player", !collapsed && !voiceOut);
+  // Voice and background sound live in a "Sound" sheet. It belongs to the player, so it uses the
+  // player's own turn instead of asking for another (which would wait behind the player forever).
+  const [soundOpen, setSoundOpen] = useState(false);
 
   // The clock below runs for the whole session, so it reads the voice and speed from here:
   // a voice picked mid-session is used from the very next line
@@ -277,7 +281,7 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
   // A small segmented control, like the mockup's voice picker
   const seg = (on: boolean) =>
     `flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-[0.85rem] font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kesar ${
-      on ? "bg-night-soft text-kajal" : "text-kajal-soft hover:text-kajal"
+      on ? "bg-sandal-edge text-kajal" : "text-kajal-soft hover:text-kajal"
     }`;
 
   if (collapsed) {
@@ -379,45 +383,67 @@ export function MeditationPlayer({ meditation, collapsed = false }: { meditation
         </button>
       </div>
 
-      <div className="relative mx-auto mb-8 flex w-full max-w-md flex-col gap-4 px-4">
-        <fieldset>
-          <legend className="mb-2 px-1 font-mono text-[0.75rem] text-kajal-soft">Voice</legend>
-          <div className="flex gap-1 rounded-xl border border-sandal-edge bg-sandal-deep p-1">
-            {VOICES.map((v) => (
-              <label key={v.id} className={seg(meditationVoice === v.id)}>
-                <input
-                  type="radio"
-                  name="voice"
-                  value={v.id}
-                  checked={meditationVoice === v.id}
-                  onChange={() => chooseVoice(v.id as VoiceId)}
-                  className="sr-only"
-                />
-                {v.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-2 px-1 font-mono text-[0.75rem] text-kajal-soft">Background sound</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-sandal-edge bg-sandal-deep p-1 sm:grid-cols-4">
-            {SOUNDS.map((s) => (
-              <label key={s.id} className={seg(sound === s.id)}>
-                <input
-                  type="radio"
-                  name="sound"
-                  value={s.id}
-                  checked={sound === s.id}
-                  onChange={() => setSound(s.id)}
-                  className="sr-only"
-                />
-                {s.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      <div className="relative mb-8 flex justify-center px-4">
+        <button
+          type="button"
+          onClick={() => setSoundOpen(true)}
+          aria-haspopup="dialog"
+          className="flex min-h-12 items-center gap-2 rounded-full border border-sandal-edge px-5 text-[0.9rem] font-medium text-kajal-soft hover:border-kajal-soft hover:text-kajal"
+        >
+          <SpeakerIcon className="size-5" />
+          Sound
+        </button>
       </div>
+
+      <SutraSheet open={soundOpen && hasTurn} onClose={() => setSoundOpen(false)}>
+        <SheetTitle className="sheet-title mb-5">Sound</SheetTitle>
+        <div className="flex flex-col gap-5">
+          <fieldset>
+            <legend className="mb-2 px-1 font-mono text-[0.75rem] text-kajal-soft">Voice</legend>
+            <div className="flex flex-wrap gap-1 rounded-xl border border-sandal-edge bg-sandal p-1">
+              {VOICES.map((v) => (
+                <label key={v.id} className={seg(meditationVoice === v.id)}>
+                  <input
+                    type="radio"
+                    name="voice"
+                    value={v.id}
+                    checked={meditationVoice === v.id}
+                    onChange={() => chooseVoice(v.id as VoiceId)}
+                    className="sr-only"
+                  />
+                  {v.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 px-1 font-mono text-[0.75rem] text-kajal-soft">Background sound</legend>
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-sandal-edge bg-sandal p-1">
+              {SOUNDS.map((s) => (
+                <label key={s.id} className={seg(sound === s.id)}>
+                  <input
+                    type="radio"
+                    name="sound"
+                    value={s.id}
+                    checked={sound === s.id}
+                    onChange={() => setSound(s.id)}
+                    className="sr-only"
+                  />
+                  {s.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            onClick={() => setSoundOpen(false)}
+            className="sheet-action flex w-full items-center justify-center rounded-2xl bg-kajal px-5 font-semibold text-sandal hover:opacity-90"
+          >
+            Done
+          </button>
+        </div>
+      </SutraSheet>
     </div>
   );
 }
