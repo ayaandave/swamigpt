@@ -44,8 +44,8 @@ export function LessonAsk({ lesson }: { lesson: LessonContext }) {
   };
 
   return (
-    <section className="mt-8 overflow-hidden rounded-2xl border border-sandal-edge bg-sandal-deep">
-      <div className="flex items-center gap-3 px-5 pt-4">
+    <section className="mt-10 border-t border-sandal-edge pt-6">
+      <div className="flex items-center gap-3">
         <Om size={34} state={thinking ? "thinking" : "idle"} />
         <div>
           <h2 className="font-display text-[1.1rem] leading-snug">Ask the Swami about this lesson</h2>
@@ -53,7 +53,7 @@ export function LessonAsk({ lesson }: { lesson: LessonContext }) {
         </div>
       </div>
 
-      <div className="px-5 pt-4 pb-5">
+      <div className="pt-4">
         {turns.length === 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             {QUICK.map((q) => (
@@ -61,7 +61,7 @@ export function LessonAsk({ lesson }: { lesson: LessonContext }) {
                 key={q}
                 type="button"
                 onClick={() => ask(q)}
-                className="min-h-11 rounded-xl border border-sandal-edge bg-sandal px-4 text-[0.95rem] hover:border-kesar"
+                className="min-h-11 rounded-full border border-sandal-edge px-4 text-[0.95rem] hover:border-kesar"
               >
                 {q}
               </button>

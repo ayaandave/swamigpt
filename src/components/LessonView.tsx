@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { lessonHref, type LearningPath } from "@/lib/lessons";
+import { lessonHref, unitOf, type LearningPath } from "@/lib/lessons";
 import type { Verse } from "@/lib/scripture/types";
 import { useProgress } from "@/lib/progress";
 import { MalaCelebration } from "./MalaCelebration";
 import { playChime } from "@/lib/sounds";
-import { VerseCard } from "./VerseCard";
+import { caption, whoSays } from "@/lib/scripture/who";
 import { ListenButton } from "./ListenButton";
 import { LessonAsk } from "./LessonAsk";
-import { BackIcon, CheckIcon } from "./icons";
+import { HairlineRow } from "./HairlineRow";
+import { CheckIcon } from "./icons";
 
 // One lesson of a path. The path's timeline (PathTimeline) is one tap back.
 export function LessonView({ path, index, verse }: { path: LearningPath; index: number; verse?: Verse }) {
@@ -23,6 +24,7 @@ export function LessonView({ path, index, verse }: { path: LearningPath; index: 
   const lesson = path.lessons[index];
   const isDone = done.includes(index);
   const hasNext = index + 1 < path.lessons.length;
+  const unit = unitOf(path);
   const spoken = [lesson.title, ...lesson.body, verse ? `${verse.source}. ${verse.translation}` : "", lesson.reflect].join(" ");
 
   const finish = () => {
@@ -33,22 +35,18 @@ export function LessonView({ path, index, verse }: { path: LearningPath; index: 
 
   return (
     <div className="pt-8">
-      <Link
-        href={`/learn/${path.slug}`}
-        className="inline-flex min-h-12 items-center gap-1 rounded-full border border-sandal-edge pl-2 pr-5 text-[0.95rem] font-semibold hover:border-kajal"
-      >
-        <BackIcon className="size-6" />
-        All lessons
+      <Link href={`/learn/${path.slug}`} className="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-kesar-deep hover:underline">
+        ← {path.title}
       </Link>
 
-      <article className="mt-6">
-        <p className="text-[0.95rem] font-semibold text-kesar-deep">
-          {path.title} · Lesson {index + 1} of {path.lessons.length}
+      <article className="mt-3">
+        <p className="text-[0.8125rem] text-kajal-soft">
+          {unit} {index + 1} of {path.lessons.length}
         </p>
-        <h1 className="mt-1 font-display text-[1.75rem] leading-tight">{lesson.title}</h1>
+        <h1 className="mt-1 break-words font-display text-[1.75rem] leading-tight">{lesson.title}</h1>
 
         <div className="mt-5">
-          <ListenButton text={spoken} save />
+          <ListenButton text={spoken} save label="Listen" compact />
         </div>
 
         <div className="mt-6 flex flex-col gap-5">
@@ -57,12 +55,13 @@ export function LessonView({ path, index, verse }: { path: LearningPath; index: 
               {p}
             </p>
           ))}
-          {verse && <VerseCard verse={verse} />}
         </div>
+        {verse && <LessonVerse verse={verse} />}
 
-        <aside className="mt-8 rounded-2xl bg-sandal-deep border border-kesar/40 px-7 py-6 text-kajal">
-          <p className="text-[0.9rem] font-semibold text-kajal-soft">Sit with this</p>
-          <p className="mt-1 font-display text-[1.15rem] leading-snug">{lesson.reflect}</p>
+        {/* A thought to keep, set apart by a thin gold line instead of a box */}
+        <aside className="mt-10 border-l-2 border-kesar/60 pl-5">
+          <p className="text-[0.8125rem] text-kajal-soft">Sit with this</p>
+          <p className="mt-1 max-w-[40ch] font-deva text-[1.3rem] leading-[1.5]">{lesson.reflect}</p>
         </aside>
 
         <LessonAsk
@@ -78,40 +77,36 @@ export function LessonView({ path, index, verse }: { path: LearningPath; index: 
         <div className="mt-8">
           {isDone ? (
             <p className="flex min-h-14 items-center gap-2 font-semibold text-tulsi">
-              <CheckIcon /> Lesson done
+              <CheckIcon /> {unit} done
             </p>
           ) : (
             <button
               type="button"
               onClick={finish}
-              className="flex min-h-14 items-center gap-2 rounded-xl bg-kesar px-7 text-[1.05rem] font-bold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
+              className="inline-flex min-h-[clamp(48px,3rem,60px)] items-center gap-2 rounded-full bg-kesar px-[clamp(20px,1.5rem,28px)] text-[clamp(16px,1rem,20px)] font-semibold text-on-kesar hover:bg-kesar-deep hover:text-sandal"
             >
-              <CheckIcon /> Mark lesson done
+              <CheckIcon className="size-[clamp(18px,1.25rem,22px)]" /> Mark {unit.toLowerCase()} done
             </button>
           )}
         </div>
 
-        <nav aria-label="Lessons" className="mt-8 grid grid-cols-2 gap-3">
-          {index > 0 ? (
-            <Link
-              href={lessonHref(path.slug, index - 1)}
-              className="flex min-h-16 flex-col justify-center rounded-2xl border border-sandal-edge px-5 py-3 hover:border-kesar"
-            >
-              <span className="text-[0.85rem] text-kajal-soft">← Previous</span>
-              <span className="line-clamp-2 font-display text-[1.05rem] leading-snug">{path.lessons[index - 1].title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {hasNext && (
-            <Link
-              href={lessonHref(path.slug, index + 1)}
-              className="flex min-h-16 flex-col items-end justify-center rounded-2xl border border-sandal-edge px-5 py-3 text-right hover:border-kesar"
-            >
-              <span className="text-[0.85rem] text-kajal-soft">Next →</span>
-              <span className="line-clamp-2 font-display text-[1.05rem] leading-snug">{path.lessons[index + 1].title}</span>
-            </Link>
-          )}
+        <nav aria-label={`${unit === "Story" ? "Stories" : `${unit}s`} in this course`} className="mt-10 border-t border-sandal-edge">
+          <ul>
+            {hasNext && (
+              <HairlineRow
+                href={lessonHref(path.slug, index + 1)}
+                kicker={`Next · ${unit} ${index + 2}`}
+                title={path.lessons[index + 1].title}
+              />
+            )}
+            {index > 0 && (
+              <HairlineRow
+                href={lessonHref(path.slug, index - 1)}
+                kicker={`Previous · ${unit} ${index}`}
+                title={path.lessons[index - 1].title}
+              />
+            )}
+          </ul>
         </nav>
       </article>
 
@@ -132,5 +127,39 @@ export function LessonView({ path, index, verse }: { path: LearningPath; index: 
         />
       )}
     </div>
+  );
+}
+
+// The lesson's verse on the page, no box: who says it, the Sanskrit, then the translation in Tiro,
+// between two hairlines like the passage reader
+function LessonVerse({ verse }: { verse: Verse }) {
+  return (
+    <figure className="m-0 mt-8 border-y border-sandal-edge py-7">
+      <p className="text-[0.8125rem] text-kajal-soft">{whoSays(verse)}:</p>
+      {verse.sanskrit && (
+        <p lang="sa" className="mt-3 whitespace-pre-line break-words text-[1.2rem] leading-[1.8] text-kesar-deep">
+          {verse.sanskrit}
+        </p>
+      )}
+      <blockquote className="m-0 mt-4 max-w-[62ch] whitespace-pre-line break-words font-deva text-[1.35rem] leading-[1.6]">
+        {verse.translation}
+      </blockquote>
+      {verse.plain && (
+        <p className="mt-5 max-w-[62ch] text-[1.05rem] leading-[1.75] text-kajal-soft">
+          <span className="font-medium text-kajal">In plain words: </span>
+          {verse.plain}
+        </p>
+      )}
+      <figcaption className="mt-3">
+        <Link
+          href={`/v/${encodeURIComponent(verse.id)}`}
+          className="-mx-1 inline-flex min-h-11 max-w-full items-center gap-1.5 px-1 font-mono text-[0.75rem] text-kesar-deep underline-offset-4 [overflow-wrap:anywhere] hover:underline"
+        >
+          <span className="min-w-0">{caption(verse)}</span>
+          <span aria-hidden="true">→</span>
+          <span className="sr-only">(read the full passage)</span>
+        </Link>
+      </figcaption>
+    </figure>
   );
 }

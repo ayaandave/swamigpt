@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PATHS, lessonHref, type LearningPath } from "@/lib/lessons";
+import { PATHS, lessonHref, unitOf, type LearningPath } from "@/lib/lessons";
 import { TEXTS } from "@/lib/scripture/texts";
 import { useProgress } from "@/lib/progress";
 import { Om } from "@/components/Om";
@@ -19,9 +19,6 @@ const ICONS: Record<string, (p: { className?: string }) => React.ReactNode> = {
   "stories-of-the-gods": LampIcon,
 };
 
-// The Gita goes one chapter a day; the other courses are lessons or stories
-const unit = (p: LearningPath) =>
-  p.slug === "gita-18-days" ? "Day" : p.slug.includes("stories") ? "Story" : "Lesson";
 
 export default function LearnPage() {
   const { progress } = useProgress();
@@ -60,7 +57,7 @@ export default function LearnPage() {
         </span>
         <span className="block break-words font-display text-[1.5rem] leading-tight">{today.title}</span>
         <span className="mt-1 block text-[0.875rem] text-kajal-soft">
-          {todayPath.title} · {unit(todayPath)} {todayIndex + 1}
+          {todayPath.title} · {unitOf(todayPath)} {todayIndex + 1}
         </span>
         <span className="mt-5 inline-flex min-h-[clamp(48px,3rem,60px)] items-center gap-2 self-start rounded-full bg-kesar px-[clamp(20px,1.5rem,28px)] text-[clamp(16px,1rem,20px)] font-semibold text-on-kesar">
           <PlayIcon className="size-[clamp(18px,1.25rem,22px)]" />
@@ -133,7 +130,7 @@ function CourseRow({ path, done }: { path: LearningPath; done: number[] }) {
     ? "Finished"
     : count > 0
       ? `${count} of ${path.totalLessons} done`
-      : `${path.totalLessons} ${unit(path) === "Story" ? "stories" : `${unit(path).toLowerCase()}s`}`;
+      : `${path.totalLessons} ${unitOf(path) === "Story" ? "stories" : `${unitOf(path).toLowerCase()}s`}`;
 
   return (
     <HairlineRow

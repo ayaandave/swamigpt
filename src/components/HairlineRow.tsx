@@ -16,6 +16,7 @@ export function HairlineRow({
   note,
   below,
   haspopup,
+  current,
 }: {
   href?: string;
   onClick?: () => void;
@@ -25,6 +26,7 @@ export function HairlineRow({
   note?: string;
   below?: ReactNode; // anything under the note, like a course's thin progress line
   haspopup?: boolean;
+  current?: boolean; // marks the step you are on, like the next lesson in a course
 }) {
   const body = (
     <>
@@ -46,7 +48,7 @@ export function HairlineRow({
   return (
     <li className="border-b border-sandal-edge last:border-b-0">
       {href ? (
-        <Link href={href} className={`${cls} hover:text-kesar-deep`}>
+        <Link href={href} aria-current={current ? "step" : undefined} className={`${cls} hover:text-kesar-deep`}>
           {body}
         </Link>
       ) : onClick ? (

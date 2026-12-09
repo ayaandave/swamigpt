@@ -689,3 +689,7 @@ export const PATHS: LearningPath[] = [
 
 // Lessons are numbered from 1 in the address: /learn/gita-18-days/4
 export const lessonHref = (slug: string, index: number) => `/learn/${slug}/${index + 1}`;
+
+// What one step of a course is called: the Gita goes a chapter a day, story courses tell stories
+export const unitOf = (p: LearningPath) =>
+  p.slug === "gita-18-days" ? "Day" : p.slug.includes("stories") ? "Story" : "Lesson";

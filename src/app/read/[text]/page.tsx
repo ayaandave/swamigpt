@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { allTexts, getText } from "@/lib/scripture/library";
 import { JsonLd, ORGANIZATION, SITE, breadcrumbs, pageMeta } from "@/lib/seo";
+import { HairlineRow, listLabel, rowIcon } from "@/components/HairlineRow";
 
 export function generateStaticParams() {
   return allTexts().map((t) => ({ text: t.id }));
@@ -43,30 +44,29 @@ export default async function TextPage(props: PageProps<"/read/[text]">) {
       <Link href="/learn" className="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-kesar-deep hover:underline">
         ← Learn
       </Link>
-      <h1 className="mt-3 font-display text-[1.75rem] leading-tight">{t.title}</h1>
-      <p className="mt-2 max-w-[48ch] text-[1.1rem] text-kajal-soft">{t.description}</p>
+      <h1 className="mt-3 break-words font-display text-[1.75rem] leading-tight">{t.title}</h1>
+      <p className="mt-2 max-w-[44ch] text-[0.95rem] text-kajal-soft">{t.description}</p>
 
-      <ol className="mt-8 border-t border-sandal-edge">
-        {t.sections.map((s, i) => (
-          <li key={s.key} className="border-b border-sandal-edge">
-            <Link
+      <section aria-labelledby="sections-title" className="mt-8">
+        <h2 id="sections-title" className={listLabel}>
+          {t.sectionLabel}s
+        </h2>
+        <ol>
+          {t.sections.map((s, i) => (
+            <HairlineRow
+              key={s.key}
               href={`/read/${t.id}/${s.key}`}
-              className="group flex min-h-16 items-center gap-5 py-4 pr-1 hover:bg-sandal-deep/40"
-            >
-              <span className="w-8 shrink-0 text-right font-display text-[1.2rem] text-kesar-deep">{i + 1}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-[1.1rem] leading-snug">{s.name}</span>
-                <span className="text-[0.9rem] text-kajal-soft">
-                  {s.passages.length} {t.passageLabel}s
+              lead={
+                <span aria-hidden="true" className={`${rowIcon} font-mono text-[0.875rem]`}>
+                  {i + 1}
                 </span>
-              </span>
-              <span aria-hidden="true" className="font-display text-[1.15rem] text-kesar-deep transition-transform group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+              }
+              title={s.name}
+              note={`${s.passages.length} ${t.passageLabel}s`}
+            />
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

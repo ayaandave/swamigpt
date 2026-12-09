@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { allTexts, getText, passageHref, shortRef } from "@/lib/scripture/library";
 import { JsonLd, SITE, breadcrumbs, pageMeta } from "@/lib/seo";
+import { listLabel } from "@/components/HairlineRow";
 
 export function generateStaticParams() {
   return allTexts().flatMap((t) => t.sections.map((s) => ({ text: t.id, section: s.key })));
@@ -57,13 +58,13 @@ export default async function SectionPage(props: PageProps<"/read/[text]/[sectio
         ← {t.title}
       </Link>
       {t.numberedSections && (
-        <p className="mt-3 text-[1rem] font-semibold text-kajal-soft">
+        <p className="mt-3 text-[0.8125rem] text-kajal-soft">
           {t.short} · {label}
         </p>
       )}
-      <h1 className="mt-1 font-display text-[1.75rem] leading-tight">{s.name}</h1>
+      <h1 className="mt-1 break-words font-display text-[1.75rem] leading-tight">{s.name}</h1>
 
-      <ol className="mt-8 border-t border-sandal-edge">
+      <ol className="mt-6">
         {s.passages.map((p, i) => {
           // Upanishads and prose books have parts within a section: label each new one
           // ("Part 1.2", or the chapter title when there is one)
@@ -71,20 +72,20 @@ export default async function SectionPage(props: PageProps<"/read/[text]/[sectio
           const prev = s.passages[i - 1];
           const newPart = part && !prev?.number.startsWith(part + ".");
           return (
-            <li key={p.id} className="border-b border-sandal-edge">
+            <li key={p.id} className="border-b border-sandal-edge last:border-b-0">
               {newPart && (
-                <h2 className="pt-8 pb-2 font-display text-[1.15rem] text-kajal-soft">
+                <h2 className={`${listLabel} ${i > 0 ? "pt-8" : "pt-2"}`}>
                   {p.partName ? `${part}. ${p.partName}` : `Part ${part}`}
                 </h2>
               )}
-              <Link
-                href={passageHref(p)}
-                className="flex gap-4 py-4 pr-1 hover:bg-sandal-deep/40"
-              >
-                <span className="min-w-12 shrink-0 pt-0.5 font-display text-[1.1rem] text-kesar-deep">{shortRef(p)}</span>
-                <span className="min-w-0">
+              <Link href={passageHref(p)} className="flex min-h-16 items-center gap-4 py-3 text-kajal hover:text-kesar-deep">
+                <span className="min-w-12 shrink-0 self-start pt-1 font-mono text-[0.875rem] text-kesar-deep">{shortRef(p)}</span>
+                <span className="min-w-0 flex-1 break-words">
+                  {p.speaker && <span className="block text-[0.8125rem] leading-snug text-kajal-soft">{p.speaker}</span>}
                   <span className="line-clamp-2 text-[1.05rem] leading-relaxed">{p.plain ?? p.translation}</span>
-                  {p.speaker && <span className="text-[0.85rem] text-kajal-soft">{p.speaker}</span>}
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-[1.4rem] leading-none text-kajal-soft">
+                  ›
                 </span>
               </Link>
             </li>
