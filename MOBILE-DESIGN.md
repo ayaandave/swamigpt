@@ -46,7 +46,7 @@ Every UI change must follow these rules, on the website and in the iPhone app.
   - `--tab-bar-height`: the bottom tab bar, including the home-bar safe area. It is `0px` on laptops and while the keyboard is open.
   - `--mini-player-height`: the meditation mini-player, `0px` when it's not showing.
   - `--mini`: room to leave for the mini-player (its height plus a gap), `0px` when it's not showing.
-  - `--ask-dock-height`: the docked Ask box on `/ask`, `0px` elsewhere.
+  - `--ask-dock-height`: the docked Ask box on `/ask`, or the reader bar (Previous / Listen / Next) on a scripture passage, `0px` elsewhere.
 - Anything that docks above the tab bar uses `bottom: calc(var(--tab-bar-height) + var(--mini) + gap)`.
 - Respect the safe areas (`env(safe-area-inset-*)`) on any full-screen or fixed element.
 
@@ -75,7 +75,8 @@ Every UI change must follow these rules, on the website and in the iPhone app.
   - Priority (lower goes first): AI consent 1, welcome slides and tour 2, full-screen meditation player 3, mala celebration 4, Plus paywall, usage sheet and "listening has run out" 5. Ties go to whoever asked first.
   - A new overlay gets an id and priority in `OVERLAY_PRIORITY`. Never show an overlay without asking the queue.
   - The one exception: a sheet that belongs to an overlay already on screen (the player's "Sound" sheet) uses that overlay's turn instead of asking for its own, which would wait behind it forever.
-- **Hairline rows: `<HairlineRow>`** (`src/components/HairlineRow.tsx`) for quiet lists (Home, Meditate): icon in `rowIcon`, small line above, title in Tiro, › when it goes somewhere. Label a list with `listLabel`.
+- **Hairline rows: `<HairlineRow>`** (`src/components/HairlineRow.tsx`) for quiet lists (Home, Meditate, Learn): icon in `rowIcon`, small line above, title, › when it goes somewhere, and `below` for extras like a course's thin progress line. Label a list with `listLabel`.
+- **Reading a passage** (`/read/.../...`): the verse sits on the page with no box, between two hairlines (Sanskrit, then the translation in Tiro), commentary at 62ch and 1.75 line height, "Ask the Swami" as a text link. Previous / Listen / Next live in one slim bar docked at `calc(var(--tab-bar-height) + var(--mini) + 8px)`.
 - **Bottom sheets: `<SutraSheet>`** (`src/components/SutraSheet.tsx`, built on `vaul`).
   - It brings the swipe-down, tap-outside and Escape closing, the handle, focus trapping, safe-area padding, the dark backdrop and the Sutra look. Don't build hand-made `fixed inset-0` popups.
   - Put the heading in `<SheetTitle className="sheet-title">` so screen readers announce it. Main buttons use the `sheet-action` class (tall, clamped).

@@ -23,7 +23,7 @@ export function MobileChrome() {
     function measure() {
       const bar = document.querySelector("[data-tab-bar]");
       const mini = document.querySelector(".mini-player");
-      const dock = document.querySelector(".ask-dock");
+      const dock = document.querySelector(".ask-dock, .reader-dock");
       for (const el of [bar, mini, dock]) {
         if (el && !watched.has(el)) {
           watched.add(el);
@@ -35,7 +35,7 @@ export function MobileChrome() {
       const h = mini?.getBoundingClientRect().height ?? 0;
       setPx("--mini-player-height", h);
       setPx("--mini", h ? h + MINI_GAP : 0);
-      // The docked follow-up box on /ask, so toasts sit above it too
+      // The docked follow-up box on /ask (or the reader bar on a passage), so toasts sit above it too
       setPx("--ask-dock-height", dock?.getBoundingClientRect().height ?? 0);
     }
     measure();

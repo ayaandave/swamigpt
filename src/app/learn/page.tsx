@@ -6,6 +6,7 @@ import { TEXTS } from "@/lib/scripture/texts";
 import { useProgress } from "@/lib/progress";
 import { Om } from "@/components/Om";
 import { VerseFinder } from "@/components/VerseFinder";
+import { HairlineRow, listLabel, rowIcon } from "@/components/HairlineRow";
 import { BowIcon, CheckIcon, KarmaIcon, LampIcon, LearnIcon, MeditateIcon, PlayIcon } from "@/components/icons";
 
 const TOTAL_LESSONS = PATHS.reduce((n, p) => n + p.totalLessons, 0);
@@ -45,64 +46,51 @@ export default function LearnPage() {
         Short lessons in plain words. Each one you finish adds a bead to your mala, a string of prayer beads.
       </p>
 
+      {/* The one standout on Learn: today's lesson, Om on top and the words below, so the title
+          keeps the full width at the biggest text */}
       <Link
         href={lessonHref(todayPath.slug, todayIndex)}
-        className="glow-card mt-6 flex items-center justify-between gap-4 rounded-3xl p-5 transition-transform active:scale-[.98]"
+        className="glow-card mt-6 flex flex-col rounded-3xl p-[clamp(20px,1.25rem,28px)] transition-transform hover:border-kesar active:scale-[.98]"
       >
-        <span className="min-w-0">
-          <span className="block font-mono text-[0.72rem] text-kesar-deep">
-            {started ? "Keep going" : "Today's lesson"} · 5 min
-          </span>
-          <span className="mt-1.5 block text-[1.3rem] font-medium leading-tight tracking-tight">{today.title}</span>
-          <span className="mt-1 block text-[0.8rem] text-kajal-soft">
-            {todayPath.title} · {unit(todayPath)} {todayIndex + 1}
-          </span>
-          <span className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-kesar px-5 text-[0.9rem] font-medium text-black">
-            <PlayIcon className="size-4" />
-            Start
-          </span>
+        <span className="-ml-1 self-start" aria-hidden="true">
+          <Om size={64} />
         </span>
-        <span className="shrink-0" aria-hidden="true">
-          <Om size={84} />
+        <span className="mt-4 block text-[0.8125rem] text-kajal-soft">
+          {started ? "Keep going" : "Today's lesson"} · 5 min
+        </span>
+        <span className="block break-words font-display text-[1.5rem] leading-tight">{today.title}</span>
+        <span className="mt-1 block text-[0.875rem] text-kajal-soft">
+          {todayPath.title} · {unit(todayPath)} {todayIndex + 1}
+        </span>
+        <span className="mt-5 inline-flex min-h-[clamp(48px,3rem,60px)] items-center gap-2 self-start rounded-full bg-kesar px-[clamp(20px,1.5rem,28px)] text-[clamp(16px,1rem,20px)] font-semibold text-on-kesar">
+          <PlayIcon className="size-[clamp(18px,1.25rem,22px)]" />
+          Start
         </span>
       </Link>
 
       <Mala done={beads} />
 
       <section aria-labelledby="courses-title" className="mt-10">
-        <h2 id="courses-title" className="text-[1.2rem] font-medium tracking-tight">
+        <h2 id="courses-title" className={listLabel}>
           Courses
         </h2>
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul>
           {PATHS.map((p) => (
-            <CourseTile key={p.slug} path={p} done={doneIn(p)} />
+            <CourseRow key={p.slug} path={p} done={doneIn(p)} />
           ))}
         </ul>
       </section>
 
-      <section id="read" aria-labelledby="read-title" className="mt-12 scroll-mt-6">
+      <section id="read" aria-labelledby="read-title" className="mt-10 scroll-mt-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="read-title" className="text-[1.2rem] font-medium tracking-tight">
+          <h2 id="read-title" className={listLabel}>
             Read the scriptures
           </h2>
           <span className="font-mono text-[0.75rem] text-kajal-soft">{TEXTS.length} texts</span>
         </div>
-        <ul className="mt-3 overflow-hidden rounded-2xl border border-sandal-edge bg-sandal-deep">
+        <ul>
           {TEXTS.map((t) => (
-            <li key={t.id} className="border-b border-sandal-edge last:border-b-0">
-              <Link
-                href={`/read/${t.id}`}
-                className="group flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-night-soft"
-              >
-                <span className="min-w-0">
-                  <span className="block text-[1rem] font-medium leading-snug">{t.title}</span>
-                  <span className="mt-0.5 block text-[0.8rem] leading-snug text-kajal-soft">{t.description}</span>
-                </span>
-                <span aria-hidden="true" className="text-kesar-deep transition-transform group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
-            </li>
+            <HairlineRow key={t.id} href={`/read/${t.id}`} title={t.title} note={t.description} />
           ))}
         </ul>
         <div className="mt-6">
@@ -118,27 +106,26 @@ function Mala({ done }: { done: number }) {
   const shown = Math.min(TOTAL_LESSONS, Math.max(12, done + 6));
   return (
     <div className="mt-5 flex items-center gap-3" aria-label={`${done} of ${TOTAL_LESSONS} beads on your mala`}>
-      <span className="shrink-0 font-mono text-[0.72rem] text-kajal-soft">Your mala</span>
+      <span className="shrink-0 font-mono text-[0.75rem] text-kajal-soft">Your mala</span>
       <span className="flex min-w-0 flex-1 gap-[3px] overflow-hidden" aria-hidden="true">
         {Array.from({ length: shown }, (_, i) => (
           <span
             key={i}
             className={`size-2.5 shrink-0 rounded-full ${
-              i < done ? "bg-kesar shadow-[0_0_6px_var(--glow)]" : "border border-sandal-edge"
+              i < done ? "bg-kesar" : "border border-sandal-edge"
             }`}
           />
         ))}
       </span>
-      <span className="shrink-0 font-mono text-[0.72rem] text-kesar-deep">
+      <span className="shrink-0 font-mono text-[0.75rem] text-kesar-deep">
         {done} {done === 1 ? "bead" : "beads"}
       </span>
     </div>
   );
 }
 
-// One course as a full-width card (one per row is easier to read and tap than a grid);
-// its lessons live on the course page
-function CourseTile({ path, done }: { path: LearningPath; done: number[] }) {
+// One course as a quiet hairline row with a thin progress line; its lessons live on the course page
+function CourseRow({ path, done }: { path: LearningPath; done: number[] }) {
   const Icon = ICONS[path.slug] ?? LearnIcon;
   const count = Math.min(done.length, path.totalLessons);
   const finished = count >= path.totalLessons;
@@ -149,27 +136,19 @@ function CourseTile({ path, done }: { path: LearningPath; done: number[] }) {
       : `${path.totalLessons} ${unit(path) === "Story" ? "stories" : `${unit(path).toLowerCase()}s`}`;
 
   return (
-    <li>
-      <Link href={`/learn/${path.slug}`} className="gold-tile flex min-h-[7.5rem] items-start gap-4 rounded-3xl p-5">
-        <span className="gold-chip flex size-12 shrink-0 items-center justify-center rounded-xl">
-          {finished ? <CheckIcon className="size-6" /> : <Icon className="size-6" />}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[1.1rem] font-medium leading-snug tracking-tight">{path.title}</span>
-          <span className="mt-1 block text-[0.9rem] leading-snug text-kajal-soft">{path.description}</span>
-          <span className="mt-3 flex items-center gap-3">
-            <span className="block h-[4px] flex-1 overflow-hidden rounded-full bg-sandal-edge">
-              <span
-                className="block h-full rounded-full bg-kesar shadow-[0_0_8px_var(--glow)]"
-                style={{ width: `${(count / path.totalLessons) * 100}%` }}
-              />
-            </span>
-            <span className={`shrink-0 font-mono text-[0.75rem] ${count > 0 && !finished ? "text-kesar-deep" : "text-kajal-soft"}`}>
-              {status}
-            </span>
+    <HairlineRow
+      href={`/learn/${path.slug}`}
+      lead={<span className={rowIcon}>{finished ? <CheckIcon className="size-5" /> : <Icon className="size-5" />}</span>}
+      kicker={<span className={count > 0 && !finished ? "text-kesar-deep" : undefined}>{status}</span>}
+      title={path.title}
+      note={path.description}
+      below={
+        count > 0 && (
+          <span className="mt-2 block h-[2px] overflow-hidden rounded-full bg-sandal-edge" aria-hidden="true">
+            <span className="block h-full rounded-full bg-kesar" style={{ width: `${(count / path.totalLessons) * 100}%` }} />
           </span>
-        </span>
-      </Link>
-    </li>
+        )
+      }
+    />
   );
 }

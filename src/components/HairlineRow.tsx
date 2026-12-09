@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const rowIcon =
   "flex size-[clamp(44px,2.75rem,52px)] shrink-0 items-center justify-center rounded-full border border-sandal-edge text-kesar-deep";
 
-// One quiet row in a hairline list (Home, Meditate): an optional icon, a small line above the
+// One quiet row in a hairline list (Home, Meditate, Learn): an optional icon, a small line above the
 // title, and › when it goes somewhere. A link with href, a button with onClick, otherwise plain.
 export function HairlineRow({
   href,
@@ -14,6 +14,7 @@ export function HairlineRow({
   kicker,
   title,
   note,
+  below,
   haspopup,
 }: {
   href?: string;
@@ -22,6 +23,7 @@ export function HairlineRow({
   kicker?: ReactNode;
   title: ReactNode;
   note?: string;
+  below?: ReactNode; // anything under the note, like a course's thin progress line
   haspopup?: boolean;
 }) {
   const body = (
@@ -31,6 +33,7 @@ export function HairlineRow({
         {kicker && <span className="block text-[0.8125rem] leading-snug text-kajal-soft">{kicker}</span>}
         <span className="block font-display text-[1.1rem] leading-snug">{title}</span>
         {note && <span className="mt-0.5 block text-[0.875rem] leading-snug text-kajal-soft">{note}</span>}
+        {below}
       </span>
       {(href || onClick) && (
         <span aria-hidden="true" className="shrink-0 text-[1.4rem] leading-none text-kajal-soft">
